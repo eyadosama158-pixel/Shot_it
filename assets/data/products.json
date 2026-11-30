@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prod_1",
+    "name": "Aero Pulse X1",
+    "brand": "Nike",
+    "price": 165.00,
+    "image": "assets/images/products/sneaker_aero_pulse.jpg",
+    "badge": null,
+    "isFavorite": true
+  },
+  {
+    "id": "prod_2",
+    "name": "Court Glide Pro",
+    "brand": "Adidas",
+    "price": 148.00,
+    "image": "assets/images/products/sneaker_court_glide.jpg",
+    "badge": null,
+    "isFavorite": false
+  },
+  {
+    "id": "prod_3",
+    "name": "Velocity Carbon",
+    "brand": "Nike",
+    "price": 210.00,
+    "image": "assets/images/products/sneaker_velocity_pro.jpg",
+    "badge": "New",
+    "isFavorite": false
+  },
+  {
+    "id": "prod_4",
+    "name": "Street Flux Low",
+    "brand": "Puma",
+    "price": 132.00,
+    "image": "assets/images/products/sneaker_street_flux.jpg",
+    "badge": "New",
+    "isFavorite": false
+  }
+]

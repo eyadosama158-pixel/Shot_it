@@ -1,0 +1,185 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shot_it/core/constants/app_colors.dart';
+import 'package:shot_it/core/constants/app_dimensions.dart';
+import 'package:shot_it/core/constants/app_typography.dart';
+import 'package:shot_it/data/models/product_model.dart';
+import 'package:shot_it/presentation/screens/splash/splash_screen.dart';
+import 'package:shot_it/presentation/screens/onboarding/onboarding_screen.dart';
+import 'package:shot_it/presentation/screens/auth/login_screen.dart';
+import 'package:shot_it/presentation/screens/auth/register_screen.dart';
+import 'package:shot_it/presentation/screens/home/home_screen.dart';
+import 'package:shot_it/presentation/screens/categories/categories_screen.dart';
+import 'package:shot_it/presentation/screens/search/search_screen.dart';
+import 'package:shot_it/presentation/screens/cart/shopping_cart_screen.dart';
+import 'package:shot_it/presentation/screens/checkout/checkout_screen.dart';
+import 'package:shot_it/presentation/screens/checkout/order_details_screen.dart';
+import 'package:shot_it/presentation/screens/profile/profile_screen.dart';
+import 'package:shot_it/presentation/screens/wishlist/wishlist_screen.dart';
+import 'package:shot_it/presentation/screens/product_details/product_details_screen.dart';
+import 'package:shot_it/presentation/widgets/main_shell_layout.dart';
+
+final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
+
+final GoRouter appRouter = GoRouter(
+  navigatorKey: _rootNavigatorKey,
+  initialLocation: '/splash',
+  errorBuilder: (context, state) => Scaffold(
+    backgroundColor: AppColors.surface,
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppDimensions.pageMargin),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.error_outline_rounded, size: 48, color: AppColors.error),
+            const SizedBox(height: AppDimensions.gutterMd),
+            Text('Page Not Found', style: AppTypography.headlineMd),
+            const SizedBox(height: AppDimensions.gutterXs),
+            Text(
+              'The route "${state.uri}" does not exist.',
+              style: AppTypography.bodySm.copyWith(color: AppColors.onSurfaceVariant),
+            ),
+            const SizedBox(height: AppDimensions.gutterXl),
+            ElevatedButton(
+              onPressed: () => context.go('/home'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                ),
+              ),
+              child: Text(
+                'Return to Home',
+                style: AppTypography.labelLg.copyWith(color: AppColors.onPrimary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  ),
+  routes: [
+    GoRoute(
+      path: '/splash',
+      name: 'splash',
+      builder: (context, state) => const SplashScreen(),
+    ),
+    GoRoute(
+      path: '/onboarding',
+      name: 'onboarding',
+      builder: (context, state) => const OnboardingScreen(),
+    ),
+    GoRoute(
+      path: '/login',
+      name: 'login',
+      builder: (context, state) => const LoginScreen(),
+    ),
+    GoRoute(
+      path: '/register',
+      name: 'register',
+      builder: (context, state) => const RegisterScreen(),
+    ),
+    // Stateful ShellRoute for bottom navigation persistence
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) {
+        return MainShellLayout(navigationShell: navigationShell);
+      },
+      branches: [
+        // Tab 0: Home
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/home',
+              name: 'home',
+              builder: (context, state) => const HomeScreen(),
+            ),
+          ],
+        ),
+        // Tab 1: Explore / Categories
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/categories',
+              name: 'categories',
+              builder: (context, state) => const CategoriesScreen(),
+            ),
+          ],
+        ),
+        // Tab 2: Wishlist
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/wishlist',
+              name: 'wishlist',
+              builder: (context, state) => const WishlistScreen(),
+            ),
+          ],
+        ),
+        // Tab 3: Customer Profile
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/profile',
+              name: 'profile',
+              builder: (context, state) => const ProfileScreen(),
+            ),
+          ],
+        ),
+      ],
+    ),
+    // Fullscreen Routes pushed above the Shell
+    GoRoute(
+      path: '/search',
+      name: 'search',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const SearchScreen(),
+    ),
+    GoRoute(
+      path: '/cart',
+      name: 'cart',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const ShoppingCartScreen(),
+    ),
+    GoRoute(
+      path: '/checkout',
+      name: 'checkout',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final total = (state.extra as double?) ?? 325.00;
+        return CheckoutScreen(totalAmount: total);
+      },
+    ),
+    GoRoute(
+      path: '/order/:id',
+      name: 'orderDetails',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final orderId = state.pathParameters['id'] ?? 'ORD-000';
+        final orderData = state.extra as Map<String, dynamic>?;
+        return OrderDetailsScreen(orderId: orderId, orderData: orderData);
+      },
+    ),
+    GoRoute(
+      path: '/product/:id',
+      name: 'productDetails',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final id = state.pathParameters['id'] ?? 'prod_1';
+        final extraProduct = state.extra as ProductModel?;
+        final product = extraProduct ??
+            ProductModel(
+              id: id,
+              name: 'Aero Pulse X1',
+              brand: 'Nike',
+              price: 165.00,
+              image: '',
+            );
+        return ProductDetailsScreen(
+          product: product,
+          heroTag: 'product-$id',
+        );
+      },
+    ),
+  ],
+);
