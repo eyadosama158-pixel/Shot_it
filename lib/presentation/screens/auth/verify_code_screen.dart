@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,66 +15,89 @@ class VerifyCodeScreen extends StatefulWidget {
 }
 
 class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
-  final List<TextEditingController> _controllers = List.generate(
-    6,
-    (_) => TextEditingController(),
-  );
+  bool _isChecking = false;
+  bool _isResending = false;
 
-  final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
+  Future<void> _checkVerificationStatus() async {
+    setState(() => _isChecking = true);
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Please verify your email via the link sent, then log in.',
+            ),
+          ),
+        );
+        context.go('/login');
+        return;
+      }
 
-  @override
-  void dispose() {
-    for (final controller in _controllers) {
-      controller.dispose();
-    }
-    for (final node in _focusNodes) {
-      node.dispose();
-    }
-    super.dispose();
-  }
+      await user.reload();
+      final refreshedUser = FirebaseAuth.instance.currentUser;
 
-  void _verifyCode() {
-    final code = _controllers.map((c) => c.text).join();
-
-    if (code.length != 6) {
+      if (!mounted) return;
+      if (refreshedUser != null && refreshedUser.emailVerified) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Email verified! You can now log in.'),
+          ),
+        );
+        context.go('/login');
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Email is not verified yet. Please check your inbox and click the verification link.',
+            ),
+          ),
+        );
+      }
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter the 6-digit code')),
+        SnackBar(content: Text(e.message ?? 'Failed to check status')),
       );
-      return;
+    } finally {
+      if (mounted) {
+        setState(() => _isChecking = false);
+      }
     }
-
-    // Connect code verification logic here.
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Verification logic is not connected yet')),
-    );
   }
 
-  Widget _buildCodeBox(int index) {
-    return SizedBox(
-      width: 45,
-      height: 50,
-      child: TextField(
-        controller: _controllers[index],
-        focusNode: _focusNodes[index],
-        keyboardType: TextInputType.number,
-        textAlign: TextAlign.center,
-        maxLength: 1,
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        decoration: InputDecoration(
-          counterText: '',
-          filled: true,
-          fillColor: AppColors.surfaceContainerLow,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+  Future<void> _resendVerificationEmail() async {
+    setState(() => _isResending = true);
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No active session. Please register or log in again.'),
+          ),
+        );
+        return;
+      }
+
+      await user.sendEmailVerification();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Verification link resent! Please check your email.'),
         ),
-        onChanged: (value) {
-          if (value.isNotEmpty && index < 5) {
-            _focusNodes[index + 1].requestFocus();
-          } else if (value.isEmpty && index > 0) {
-            _focusNodes[index - 1].requestFocus();
-          }
-        },
-      ),
-    );
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message ?? 'Failed to resend email')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isResending = false);
+      }
+    }
   }
 
   @override
@@ -109,32 +133,28 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
               Text('Verify Your Email', style: AppTypography.displayLgMobile),
               const SizedBox(height: 8),
               Text(
-                "We've sent a verification code to your email address.",
+                "We've sent a verification link to your email address. Please click the link in your inbox to verify your account.",
                 textAlign: TextAlign.center,
                 style: AppTypography.bodySm,
               ),
-              Text(
-                widget.email,
-                textAlign: TextAlign.center,
-                style: AppTypography.labelMd,
-              ),
+              if (widget.email.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  widget.email,
+                  textAlign: TextAlign.center,
+                  style: AppTypography.labelMd,
+                ),
+              ],
               const SizedBox(height: 28),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(6, _buildCodeBox),
-              ),
-              const SizedBox(height: 18),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text("Didn't receive the code? "),
+                  const Text("Didn't receive the link? "),
                   GestureDetector(
-                    onTap: () {
-                      // Connect resend code logic here.
-                    },
-                    child: const Text(
-                      'Resend Code',
-                      style: TextStyle(
+                    onTap: _isResending ? null : _resendVerificationEmail,
+                    child: Text(
+                      _isResending ? 'Sending...' : 'Resend Link',
+                      style: const TextStyle(
                         color: AppColors.primary,
                         fontWeight: FontWeight.bold,
                       ),
@@ -146,7 +166,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _verifyCode,
+                  onPressed: _isChecking ? null : _checkVerificationStatus,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: AppColors.onPrimary,
@@ -155,7 +175,29 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                       borderRadius: BorderRadius.circular(30),
                     ),
                   ),
-                  child: const Text('Verify Code'),
+                  child: _isChecking
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              AppColors.onPrimary,
+                            ),
+                          ),
+                        )
+                      : const Text('I Have Verified My Email'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => context.go('/login'),
+                child: const Text(
+                  'Back to Login',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               const Spacer(),

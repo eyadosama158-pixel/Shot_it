@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -69,6 +70,27 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  String _getGreetingPrefix() {
+    final hour = DateTime.now().hour;
+    if (hour >= 5 && hour < 12) {
+      return 'Good morning';
+    } else if (hour >= 12 && hour < 17) {
+      return 'Good afternoon';
+    } else if (hour >= 17 && hour < 21) {
+      return 'Good evening';
+    } else {
+      return 'Good night';
+    }
+  }
+
+  String _getFirstName(User? user) {
+    final displayName = user?.displayName?.trim();
+    if (displayName == null || displayName.isEmpty) {
+      return 'User';
+    }
+    return displayName.split(RegExp(r'\s+')).first;
+  }
+
   // 1. App Bar Header
   Widget _buildHeader() {
     return Container(
@@ -98,7 +120,17 @@ class _HomeScreenState extends State<HomeScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Good afternoon, Jordan', style: AppTypography.bodySm),
+                  StreamBuilder<User?>(
+                    stream: FirebaseAuth.instance.userChanges(),
+                    initialData: FirebaseAuth.instance.currentUser,
+                    builder: (context, snapshot) {
+                      final firstName = _getFirstName(snapshot.data);
+                      return Text(
+                        '${_getGreetingPrefix()}, $firstName',
+                        style: AppTypography.bodySm,
+                      );
+                    },
+                  ),
                   Text('Find Your Pair', style: AppTypography.headlineSm),
                 ],
               ),

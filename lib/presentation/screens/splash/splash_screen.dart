@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shot_it/core/constants/app_colors.dart';
 import 'package:shot_it/core/constants/app_dimensions.dart';
 import 'package:shot_it/presentation/widgets/five_layer_waves_widget.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -18,9 +20,16 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+
     _timer = Timer(const Duration(milliseconds: 2400), () {
       if (mounted) {
-        context.go('/home');
+        final user = FirebaseAuth.instance.currentUser;
+
+        if (user != null && user.emailVerified) {
+          context.go('/home');
+        } else {
+          context.go('/login');
+        }
       }
     });
   }
@@ -71,7 +80,9 @@ class _SplashScreenState extends State<SplashScreen> {
                     height: 24,
                     child: CircularProgressIndicator(
                       strokeWidth: 2.2,
-                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.primary,
+                      ),
                       backgroundColor: AppColors.outlineVariant,
                     ),
                   ),

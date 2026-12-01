@@ -1,13 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:shot_it/core/constants/app_colors.dart';
 import 'package:shot_it/core/constants/app_dimensions.dart';
 import 'package:shot_it/core/constants/app_typography.dart';
 import 'package:shot_it/data/models/product_model.dart';
+
 import 'package:shot_it/presentation/screens/splash/splash_screen.dart';
 import 'package:shot_it/presentation/screens/onboarding/onboarding_screen.dart';
 import 'package:shot_it/presentation/screens/auth/login_screen.dart';
 import 'package:shot_it/presentation/screens/auth/register_screen.dart';
+import 'package:shot_it/presentation/screens/auth/forgot_password_screen.dart';
+import 'package:shot_it/presentation/screens/auth/verify_code_screen.dart';
+
 import 'package:shot_it/presentation/screens/home/home_screen.dart';
 import 'package:shot_it/presentation/screens/categories/categories_screen.dart';
 import 'package:shot_it/presentation/screens/search/search_screen.dart';
@@ -18,14 +26,55 @@ import 'package:shot_it/presentation/screens/profile/profile_screen.dart';
 import 'package:shot_it/presentation/screens/wishlist/wishlist_screen.dart';
 import 'package:shot_it/presentation/screens/product_details/product_details_screen.dart';
 import 'package:shot_it/presentation/widgets/main_shell_layout.dart';
-import 'package:shot_it/presentation/screens/auth/forgot_password_screen.dart';
-import 'package:shot_it/presentation/screens/auth/verify_code_screen.dart';
+
+class AuthRefreshStream extends ChangeNotifier {
+  AuthRefreshStream() {
+    FirebaseAuth.instance.authStateChanges().listen((_) {
+      notifyListeners();
+    });
+  }
+}
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
+
+final AuthRefreshStream _authRefreshStream = AuthRefreshStream();
 
 final GoRouter appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/splash',
+  refreshListenable: _authRefreshStream,
+
+  redirect: (context, state) {
+    final user = FirebaseAuth.instance.currentUser;
+    final location = state.matchedLocation;
+
+    const publicRoutes = [
+      '/splash',
+      '/onboarding',
+      '/login',
+      '/register',
+      '/forgot-password',
+      '/verify-code',
+    ];
+
+    final isPublicRoute = publicRoutes.contains(location);
+    final isAuthenticated = user != null && user.emailVerified;
+
+    if (!isAuthenticated) {
+      if (isPublicRoute) return null;
+      return '/login';
+    }
+
+    if (location == '/login' ||
+        location == '/register' ||
+        location == '/forgot-password' ||
+        location == '/verify-code') {
+      return '/home';
+    }
+
+    return null;
+  },
+
   errorBuilder: (context, state) => Scaffold(
     backgroundColor: AppColors.surface,
     body: Center(
@@ -69,6 +118,7 @@ final GoRouter appRouter = GoRouter(
       ),
     ),
   ),
+
   routes: [
     GoRoute(
       path: '/splash',
@@ -90,13 +140,11 @@ final GoRouter appRouter = GoRouter(
       name: 'register',
       builder: (context, state) => const RegisterScreen(),
     ),
-    // Stateful ShellRoute for bottom navigation persistence
     GoRoute(
       path: '/forgot-password',
       name: 'forgotPassword',
       builder: (context, state) => const ForgotPasswordScreen(),
     ),
-
     GoRoute(
       path: '/verify-code',
       name: 'verifyCode',
@@ -105,12 +153,12 @@ final GoRouter appRouter = GoRouter(
         return VerifyCodeScreen(email: email);
       },
     ),
+
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
         return MainShellLayout(navigationShell: navigationShell);
       },
       branches: [
-        // Tab 0: Home
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -120,7 +168,6 @@ final GoRouter appRouter = GoRouter(
             ),
           ],
         ),
-        // Tab 1: Explore / Categories
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -130,7 +177,6 @@ final GoRouter appRouter = GoRouter(
             ),
           ],
         ),
-        // Tab 2: Wishlist
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -140,7 +186,6 @@ final GoRouter appRouter = GoRouter(
             ),
           ],
         ),
-        // Tab 3: Customer Profile
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -152,7 +197,7 @@ final GoRouter appRouter = GoRouter(
         ),
       ],
     ),
-    // Fullscreen Routes pushed above the Shell
+
     GoRoute(
       path: '/search',
       name: 'search',
@@ -181,6 +226,7 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final orderId = state.pathParameters['id'] ?? 'ORD-000';
         final orderData = state.extra as Map<String, dynamic>?;
+
         return OrderDetailsScreen(orderId: orderId, orderData: orderData);
       },
     ),
@@ -191,6 +237,7 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final id = state.pathParameters['id'] ?? 'prod_1';
         final extraProduct = state.extra as ProductModel?;
+
         final product =
             extraProduct ??
             ProductModel(
@@ -200,6 +247,7 @@ final GoRouter appRouter = GoRouter(
               price: 165.00,
               image: '',
             );
+
         return ProductDetailsScreen(product: product, heroTag: 'product-$id');
       },
     ),

@@ -14,6 +14,7 @@ import 'data/repositories/product_repository.dart';
 
 import 'logic/cubits/product/product_cubit.dart';
 import 'logic/cubits/cart/cart_cubit.dart';
+import 'logic/cubits/auth/auth_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,6 +46,8 @@ class ShotItApp extends StatelessWidget {
           ),
 
           BlocProvider<CartCubit>(create: (_) => CartCubit()),
+
+          BlocProvider<AuthCubit>(create: (_) => AuthCubit()),
         ],
 
         child: MaterialApp.router(
