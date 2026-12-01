@@ -18,6 +18,8 @@ import 'package:shot_it/presentation/screens/profile/profile_screen.dart';
 import 'package:shot_it/presentation/screens/wishlist/wishlist_screen.dart';
 import 'package:shot_it/presentation/screens/product_details/product_details_screen.dart';
 import 'package:shot_it/presentation/widgets/main_shell_layout.dart';
+import 'package:shot_it/presentation/screens/auth/forgot_password_screen.dart';
+import 'package:shot_it/presentation/screens/auth/verify_code_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -32,13 +34,19 @@ final GoRouter appRouter = GoRouter(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline_rounded, size: 48, color: AppColors.error),
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 48,
+              color: AppColors.error,
+            ),
             const SizedBox(height: AppDimensions.gutterMd),
             Text('Page Not Found', style: AppTypography.headlineMd),
             const SizedBox(height: AppDimensions.gutterXs),
             Text(
               'The route "${state.uri}" does not exist.',
-              style: AppTypography.bodySm.copyWith(color: AppColors.onSurfaceVariant),
+              style: AppTypography.bodySm.copyWith(
+                color: AppColors.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: AppDimensions.gutterXl),
             ElevatedButton(
@@ -51,7 +59,9 @@ final GoRouter appRouter = GoRouter(
               ),
               child: Text(
                 'Return to Home',
-                style: AppTypography.labelLg.copyWith(color: AppColors.onPrimary),
+                style: AppTypography.labelLg.copyWith(
+                  color: AppColors.onPrimary,
+                ),
               ),
             ),
           ],
@@ -81,6 +91,20 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const RegisterScreen(),
     ),
     // Stateful ShellRoute for bottom navigation persistence
+    GoRoute(
+      path: '/forgot-password',
+      name: 'forgotPassword',
+      builder: (context, state) => const ForgotPasswordScreen(),
+    ),
+
+    GoRoute(
+      path: '/verify-code',
+      name: 'verifyCode',
+      builder: (context, state) {
+        final email = state.extra as String? ?? '';
+        return VerifyCodeScreen(email: email);
+      },
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
         return MainShellLayout(navigationShell: navigationShell);
@@ -167,7 +191,8 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) {
         final id = state.pathParameters['id'] ?? 'prod_1';
         final extraProduct = state.extra as ProductModel?;
-        final product = extraProduct ??
+        final product =
+            extraProduct ??
             ProductModel(
               id: id,
               name: 'Aero Pulse X1',
@@ -175,10 +200,7 @@ final GoRouter appRouter = GoRouter(
               price: 165.00,
               image: '',
             );
-        return ProductDetailsScreen(
-          product: product,
-          heroTag: 'product-$id',
-        );
+        return ProductDetailsScreen(product: product, heroTag: 'product-$id');
       },
     ),
   ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
@@ -43,16 +44,9 @@ class _LoginScreenState extends State<LoginScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // Logo Asset
-              Image.asset(
-                AppAssets.logo,
-                width: 112,
-                fit: BoxFit.contain,
-              ),
+              Image.asset(AppAssets.logo, width: 112, fit: BoxFit.contain),
               const SizedBox(height: AppDimensions.gutterLg),
-              Text(
-                'Welcome Back!',
-                style: AppTypography.displayLgMobile,
-              ),
+              Text('Welcome Back!', style: AppTypography.displayLgMobile),
               const SizedBox(height: AppDimensions.gutterXs),
               Text(
                 'Sign in to access your sneaker drops and orders.',
@@ -72,9 +66,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.surfaceContainerLow,
                       border: Border.all(color: AppColors.outlineVariant),
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusDefault),
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusDefault,
+                      ),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: AppDimensions.gutterLg),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.gutterLg,
+                    ),
                     child: TextField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
@@ -88,7 +86,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         border: InputBorder.none,
                         hintText: 'jordan@shotit.store',
                         hintStyle: AppTypography.bodyMd.copyWith(
-                          color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
+                          color: AppColors.onSurfaceVariant.withValues(
+                            alpha: 0.7,
+                          ),
                         ),
                       ),
                     ),
@@ -107,9 +107,13 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: BoxDecoration(
                       color: AppColors.surfaceContainerLow,
                       border: Border.all(color: AppColors.outlineVariant),
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusDefault),
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusDefault,
+                      ),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: AppDimensions.gutterLg),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.gutterLg,
+                    ),
                     child: TextField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
@@ -137,7 +141,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         border: InputBorder.none,
                         hintText: 'Enter your password',
                         hintStyle: AppTypography.bodyMd.copyWith(
-                          color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
+                          color: AppColors.onSurfaceVariant.withValues(
+                            alpha: 0.7,
+                          ),
                         ),
                       ),
                     ),
@@ -156,7 +162,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         value: _rememberMe,
                         activeColor: AppColors.primary,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                          borderRadius: BorderRadius.circular(
+                            AppDimensions.radiusSm,
+                          ),
                         ),
                         onChanged: (val) {
                           setState(() {
@@ -173,7 +181,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () => context.push('/forgot-password'),
                     child: Text(
                       'Forgot Password?',
                       style: AppTypography.labelMd.copyWith(
@@ -192,15 +200,21 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: _handleSignIn,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: AppDimensions.gutterMd),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppDimensions.gutterMd,
+                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusFull,
+                      ),
                     ),
                     elevation: 0,
                   ),
                   child: Text(
                     'Sign In',
-                    style: AppTypography.labelLg.copyWith(color: AppColors.onPrimary),
+                    style: AppTypography.labelLg.copyWith(
+                      color: AppColors.onPrimary,
+                    ),
                   ),
                 ),
               ),
@@ -209,15 +223,23 @@ class _LoginScreenState extends State<LoginScreen> {
               // OR Divider
               Row(
                 children: [
-                  const Expanded(child: Divider(color: AppColors.outlineVariant)),
+                  const Expanded(
+                    child: Divider(color: AppColors.outlineVariant),
+                  ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppDimensions.gutterMd),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.gutterMd,
+                    ),
                     child: Text(
                       'OR',
-                      style: AppTypography.labelSm.copyWith(color: AppColors.onSurfaceVariant),
+                      style: AppTypography.labelSm.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                  const Expanded(child: Divider(color: AppColors.outlineVariant)),
+                  const Expanded(
+                    child: Divider(color: AppColors.outlineVariant),
+                  ),
                 ],
               ),
               const SizedBox(height: AppDimensions.gutterXl),
@@ -230,19 +252,29 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: OutlinedButton.styleFrom(
                     backgroundColor: AppColors.surfaceContainerLow,
                     side: const BorderSide(color: AppColors.outlineVariant),
-                    padding: const EdgeInsets.symmetric(vertical: AppDimensions.gutterMd),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppDimensions.gutterMd,
+                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusFull,
+                      ),
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.g_mobiledata_rounded, size: 24, color: AppColors.primary),
+                      const Icon(
+                        Icons.g_mobiledata_rounded,
+                        size: 24,
+                        color: AppColors.primary,
+                      ),
                       const SizedBox(width: AppDimensions.gutterSm),
                       Text(
                         'Continue with Google',
-                        style: AppTypography.labelLg.copyWith(color: AppColors.onSurface),
+                        style: AppTypography.labelLg.copyWith(
+                          color: AppColors.onSurface,
+                        ),
                       ),
                     ],
                   ),
@@ -256,13 +288,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   Text(
                     "Don't have an account? ",
-                    style: AppTypography.bodyMd.copyWith(color: AppColors.onSurfaceVariant),
+                    style: AppTypography.bodyMd.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
                   ),
                   GestureDetector(
                     onTap: () => context.go('/register'),
                     child: Text(
                       'Sign Up',
-                      style: AppTypography.labelLg.copyWith(color: AppColors.primary),
+                      style: AppTypography.labelLg.copyWith(
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
                 ],
