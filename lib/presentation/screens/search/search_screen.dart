@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../logic/cubits/product/product_cubit.dart';
+import '../../widgets/product_card.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -16,9 +18,12 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final _searchController = TextEditingController();
   String _searchQuery = '';
-  String _selectedBrand = 'All';
 
-  final List<String> _brands = ['All', 'Nike', 'Adidas', 'Puma', 'Jordan'];
+  @override
+  void initState() {
+    super.initState();
+    context.read<ProductCubit>().loadProducts();
+  }
 
   @override
   void dispose() {
@@ -33,143 +38,16 @@ class _SearchScreenState extends State<SearchScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Search Input Header
-            Padding(
-              padding: const EdgeInsets.only(
-                left: AppDimensions.pageMargin,
-                right: AppDimensions.pageMargin,
-                top: AppDimensions.gutterLg,
-                bottom: AppDimensions.gutterMd,
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back_rounded, color: AppColors.onSurface),
-                    onPressed: () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.go('/home');
-                      }
-                    },
-                  ),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimensions.gutterLg,
-                        vertical: AppDimensions.gutterXs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
-                        border: Border.all(color: AppColors.outlineVariant),
-                        borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.search_rounded, size: 20, color: AppColors.outline),
-                          const SizedBox(width: AppDimensions.gutterSm),
-                          Expanded(
-                            child: TextField(
-                              controller: _searchController,
-                              style: AppTypography.bodyMd,
-                              onChanged: (val) {
-                                setState(() {
-                                  _searchQuery = val.trim().toLowerCase();
-                                });
-                              },
-                              decoration: InputDecoration(
-                                hintText: 'Search sneakers, brands...',
-                                hintStyle: AppTypography.bodyMd.copyWith(color: AppColors.outline),
-                                border: InputBorder.none,
-                                isDense: true,
-                              ),
-                            ),
-                          ),
-                          if (_searchQuery.isNotEmpty)
-                            GestureDetector(
-                              onTap: () {
-                                _searchController.clear();
-                                setState(() {
-                                  _searchQuery = '';
-                                });
-                              },
-                              child: const Icon(Icons.close_rounded, size: 18, color: AppColors.outline),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Brand Filter Chips
-            SizedBox(
-              height: 38,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: AppDimensions.pageMargin),
-                itemCount: _brands.length,
-                separatorBuilder: (_, _) => const SizedBox(width: AppDimensions.gutterSm),
-                itemBuilder: (context, index) {
-                  final brand = _brands[index];
-                  final isSelected = brand == _selectedBrand;
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _selectedBrand = brand;
-                      });
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimensions.gutterLg,
-                        vertical: AppDimensions.gutterSm,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected ? AppColors.primary : AppColors.surfaceContainerLow,
-                        border: isSelected ? null : Border.all(color: AppColors.outlineVariant),
-                        borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-                      ),
-                      child: Text(
-                        brand,
-                        style: AppTypography.labelMd.copyWith(
-                          color: isSelected ? AppColors.onPrimary : AppColors.onSurface,
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: AppDimensions.gutterLg),
-
-            // Results Grid
+            _buildSearchHeader(),
             Expanded(
               child: BlocBuilder<ProductCubit, ProductState>(
                 builder: (context, state) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(
-                          Icons.inventory_2_outlined,
-                          size: 48,
-                          color: AppColors.outline,
-                        ),
-                        const SizedBox(height: AppDimensions.gutterMd),
-                        Text(
-                          'No products available',
-                          style: AppTypography.titleLg,
-                        ),
-                        const SizedBox(height: AppDimensions.gutterXs),
-                        Text(
-                          'No sneakers match your selection at this time.',
-                          style: AppTypography.bodySm.copyWith(
-                            color: AppColors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
+                  return Column(
+                    children: [
+                      _buildFilters(state),
+                      const SizedBox(height: AppDimensions.gutterLg),
+                      Expanded(child: _buildResults(state)),
+                    ],
                   );
                 },
               ),
@@ -178,5 +56,313 @@ class _SearchScreenState extends State<SearchScreen> {
         ),
       ),
     );
+  }
+
+  Widget _buildSearchHeader() {
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: AppDimensions.pageMargin,
+        right: AppDimensions.pageMargin,
+        top: AppDimensions.gutterLg,
+        bottom: AppDimensions.gutterMd,
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: AppColors.onSurface,
+            ),
+            onPressed: () {
+              if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/home');
+              }
+            },
+          ),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.gutterLg,
+                vertical: AppDimensions.gutterXs,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceContainerLow,
+                border: Border.all(color: AppColors.outlineVariant),
+                borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.search_rounded,
+                    size: 20,
+                    color: AppColors.outline,
+                  ),
+                  const SizedBox(width: AppDimensions.gutterSm),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      style: AppTypography.bodyMd,
+                      onChanged: (val) {
+                        setState(() {
+                          _searchQuery = val;
+                        });
+                        context.read<ProductCubit>().searchProducts(val);
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Search sneakers, brands...',
+                        hintStyle: AppTypography.bodyMd.copyWith(
+                          color: AppColors.outline,
+                        ),
+                        border: InputBorder.none,
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  if (_searchQuery.isNotEmpty)
+                    GestureDetector(
+                      onTap: () {
+                        _searchController.clear();
+                        setState(() {
+                          _searchQuery = '';
+                        });
+                        context.read<ProductCubit>().searchProducts('');
+                      },
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: AppColors.outline,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilters(ProductState state) {
+    final loaded = state is ProductLoaded ? state : null;
+
+    return Column(
+      children: [
+        _buildFilterRow(
+          label: 'Brand',
+          values: loaded?.availableBrands ?? const [ProductLoaded.all],
+          selected: loaded?.selectedBrand ?? ProductLoaded.all,
+          onSelected: (value) {
+            context.read<ProductCubit>().filterByBrand(value);
+          },
+        ),
+        const SizedBox(height: AppDimensions.gutterSm),
+        _buildFilterRow(
+          label: 'Gender',
+          values: loaded?.availableGenders ?? const [ProductLoaded.all],
+          selected: loaded?.selectedGender ?? ProductLoaded.all,
+          labelFor: _formatGender,
+          onSelected: (value) {
+            context.read<ProductCubit>().filterByGender(value);
+          },
+        ),
+        const SizedBox(height: AppDimensions.gutterSm),
+        _buildFilterRow(
+          label: 'Silhouette',
+          values: loaded?.availableSilhouettes ?? const [ProductLoaded.all],
+          selected: loaded?.selectedSilhouette ?? ProductLoaded.all,
+          onSelected: (value) {
+            context.read<ProductCubit>().filterBySilhouette(value);
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilterRow({
+    required String label,
+    required List<String> values,
+    required String selected,
+    required ValueChanged<String> onSelected,
+    String Function(String value)? labelFor,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(
+            left: AppDimensions.pageMargin,
+            bottom: AppDimensions.gutterXs,
+          ),
+          child: Text(
+            label,
+            style: AppTypography.labelSm.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 38,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.pageMargin,
+            ),
+            itemCount: values.length,
+            separatorBuilder: (_, _) =>
+                const SizedBox(width: AppDimensions.gutterSm),
+            itemBuilder: (context, index) {
+              final value = values[index];
+              final isSelected = value == selected;
+              return GestureDetector(
+                onTap: () => onSelected(value),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDimensions.gutterLg,
+                    vertical: AppDimensions.gutterSm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppColors.primary
+                        : AppColors.surfaceContainerLow,
+                    border: isSelected
+                        ? null
+                        : Border.all(color: AppColors.outlineVariant),
+                    borderRadius: BorderRadius.circular(
+                      AppDimensions.radiusFull,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      labelFor?.call(value) ?? value,
+                      style: AppTypography.labelMd.copyWith(
+                        color: isSelected
+                            ? AppColors.onPrimary
+                            : AppColors.onSurface,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildResults(ProductState state) {
+    if (state is ProductLoading || state is ProductInitial) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
+
+    if (state is ProductError) {
+      return _buildMessage(
+        icon: Icons.cloud_off_outlined,
+        title: 'Unable to load sneakers',
+        message: state.message,
+        iconColor: AppColors.error,
+        showRetry: true,
+      );
+    }
+
+    if (state is ProductLoaded) {
+      final products = state.visibleProducts;
+      if (products.isEmpty) {
+        return _buildMessage(
+          icon: Icons.inventory_2_outlined,
+          title: 'No products available',
+          message: state.hasActiveFilters
+              ? 'No sneakers match your selection at this time.'
+              : 'Check back soon for new drops.',
+        );
+      }
+
+      return GridView.builder(
+        padding: const EdgeInsets.only(
+          left: AppDimensions.pageMargin,
+          right: AppDimensions.pageMargin,
+          bottom: AppDimensions.gutterLg,
+        ),
+        itemCount: products.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          childAspectRatio: 0.68,
+          crossAxisSpacing: AppDimensions.gutterMd,
+          mainAxisSpacing: AppDimensions.gutterMd,
+        ),
+        itemBuilder: (context, index) {
+          final product = products[index];
+          return ProductCard(
+            product: product,
+            onTap: () => context.push('/product/${product.id}', extra: product),
+          );
+        },
+      );
+    }
+
+    return _buildMessage(
+      icon: Icons.inventory_2_outlined,
+      title: 'No products available',
+      message: 'Check back soon for new drops.',
+    );
+  }
+
+  Widget _buildMessage({
+    required IconData icon,
+    required String title,
+    required String message,
+    Color iconColor = AppColors.outline,
+    bool showRetry = false,
+  }) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDimensions.pageMargin,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 48, color: iconColor),
+            const SizedBox(height: AppDimensions.gutterMd),
+            Text(
+              title,
+              style: AppTypography.titleLg,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: AppDimensions.gutterXs),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySm.copyWith(
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+            if (showRetry) ...[
+              const SizedBox(height: AppDimensions.gutterMd),
+              TextButton(
+                onPressed: () => context.read<ProductCubit>().loadProducts(
+                  forceRefresh: true,
+                ),
+                child: Text(
+                  'Try again',
+                  style: AppTypography.labelMd.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _formatGender(String value) {
+    if (value == ProductLoaded.all || value.isEmpty) return value;
+    return '${value[0].toUpperCase()}${value.substring(1)}';
   }
 }

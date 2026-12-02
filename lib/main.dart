@@ -31,7 +31,7 @@ class ShotItApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<ProductService>(create: (_) => JsonProductService()),
+        Provider<ProductService>(create: (_) => ApiProductService()),
 
         ProxyProvider<ProductService, ProductRepository>(
           update: (_, service, _) => ProductRepository(service),

@@ -11,12 +11,14 @@ import 'package:shot_it/logic/cubits/product/product_cubit.dart';
 import 'package:shot_it/presentation/widgets/staggered_entrance_widget.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
-  final ProductModel product;
+  final String productId;
+  final ProductModel? initialProduct;
   final String heroTag;
 
   const ProductDetailsScreen({
     super.key,
-    required this.product,
+    required this.productId,
+    this.initialProduct,
     required this.heroTag,
   });
 
@@ -27,28 +29,84 @@ class ProductDetailsScreen extends StatefulWidget {
 class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _entranceController;
-  int _selectedSizeIndex = 2; // Default size 9 US
+  int _selectedSizeIndex = 2;
   int _quantity = 1;
-  late bool _isFavorite;
+  bool _isFavorite = false;
+  bool _isLoading = false;
+  String? _error;
+  ProductModel? _product;
+  List<String> _sizes = const ['7', '8', '9', '10', '11'];
 
-  final List<String> _sizes = ['7', '8', '9', '10', '11'];
+  ProductModel get _currentProduct => _product!;
 
   @override
   void initState() {
     super.initState();
-    _isFavorite = widget.product.isFavorite;
 
     _entranceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
 
-    // Coordinate entrance after hero transition commences
+    _product = widget.initialProduct;
+    if (_product == null) {
+      _loadProduct();
+    } else {
+      _applyProduct(_product!);
+    }
+  }
+
+  void _applyProduct(ProductModel product) {
+    _isFavorite = product.isFavorite;
+    _sizes = product.sizes.isNotEmpty
+        ? product.sizes
+        : const ['7', '8', '9', '10', '11'];
+    _selectedSizeIndex = _sizes.length > 2 ? 2 : 0;
+    _scheduleEntrance();
+  }
+
+  void _scheduleEntrance() {
+    _entranceController.reset();
     Future.delayed(const Duration(milliseconds: 250), () {
       if (mounted) {
         _entranceController.forward();
       }
     });
+  }
+
+  Future<void> _loadProduct() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final product = await context.read<ProductCubit>().getProductById(
+        widget.productId,
+      );
+      if (!mounted) return;
+
+      if (product == null) {
+        setState(() {
+          _isLoading = false;
+          _error = 'Sneaker not found.';
+        });
+        return;
+      }
+
+      setState(() {
+        _product = product;
+        _isLoading = false;
+        _error = null;
+        _applyProduct(product);
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _error = 'Unable to load sneaker details. Please try again.';
+      });
+    }
   }
 
   @override
@@ -59,6 +117,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
   @override
   Widget build(BuildContext context) {
+    if (_product == null) {
+      return _buildLoadingState(context);
+    }
+
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
@@ -89,6 +151,109 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     const SizedBox(height: AppDimensions.gutterXl),
                   ],
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLoadingState(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.surface,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.pageMargin,
+                vertical: AppDimensions.gutterMd,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      if (context.canPop()) {
+                        context.pop();
+                      } else {
+                        context.go('/home');
+                      }
+                    },
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: const BoxDecoration(
+                        color: AppColors.surfaceContainerLow,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.arrow_back,
+                        size: 20,
+                        color: AppColors.onSurface,
+                      ),
+                    ),
+                  ),
+                  Text('Sneaker Details', style: AppTypography.headlineSm),
+                  const SizedBox(width: 40),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: _isLoading
+                    ? const CircularProgressIndicator(color: AppColors.primary)
+                    : Padding(
+                        padding: const EdgeInsets.all(AppDimensions.pageMargin),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.cloud_off_outlined,
+                              size: 48,
+                              color: AppColors.error,
+                            ),
+                            const SizedBox(height: AppDimensions.gutterMd),
+                            Text(
+                              'Unable to load sneaker',
+                              style: AppTypography.titleLg,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: AppDimensions.gutterXs),
+                            Text(
+                              _error ??
+                                  'Please check your connection and try again.',
+                              style: AppTypography.bodySm.copyWith(
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: AppDimensions.gutterLg),
+                            ElevatedButton(
+                              onPressed: _loadProduct,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppDimensions.gutterXl,
+                                  vertical: AppDimensions.gutterMd,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    AppDimensions.radiusFull,
+                                  ),
+                                ),
+                              ),
+                              child: Text(
+                                'Try again',
+                                style: AppTypography.labelLg.copyWith(
+                                  color: AppColors.onPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
               ),
             ),
           ],
@@ -129,16 +294,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               ),
             ),
           ),
-          Text(
-            'Sneaker Details',
-            style: AppTypography.headlineSm,
-          ),
+          Text('Sneaker Details', style: AppTypography.headlineSm),
           GestureDetector(
             onTap: () {
               setState(() {
                 _isFavorite = !_isFavorite;
               });
-              context.read<ProductCubit>().toggleFavorite(widget.product.id);
+              context.read<ProductCubit>().toggleFavorite(_currentProduct.id);
             },
             child: Container(
               width: 40,
@@ -187,13 +349,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 ),
               ),
             ),
-            // Hero Sneaker Placeholder
             Hero(
               tag: widget.heroTag,
               child: ProductImagePlaceholder(
+                width: double.infinity,
+                height: double.infinity,
                 borderRadius: AppDimensions.radiusXl,
                 iconSize: 72,
                 icon: Icons.directions_run_rounded,
+                imageUrl: _currentProduct.image,
               ),
             ),
             // Floating "In Stock" badge
@@ -212,7 +376,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.surface.withValues(alpha: 0.95),
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                    borderRadius: BorderRadius.circular(
+                      AppDimensions.radiusFull,
+                    ),
                     boxShadow: const [
                       BoxShadow(
                         color: Color.fromRGBO(6, 29, 99, 0.08),
@@ -241,32 +407,29 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        // Brand: Fade + Slide Up
-        StaggeredFadeSlide(
-          controller: _entranceController,
-          startInterval: 0.0,
-          endInterval: 0.35,
-          slideOffset: const Offset(0, 0.3),
-          child: Text(
-            '${widget.product.brand} · Running',
-            style: AppTypography.labelLg.copyWith(
-              color: AppColors.primary,
+        Expanded(
+          child: StaggeredFadeSlide(
+            controller: _entranceController,
+            startInterval: 0.0,
+            endInterval: 0.35,
+            slideOffset: const Offset(0, 0.3),
+            child: Text(
+              '${_currentProduct.brand}${_currentProduct.silhouette.isEmpty ? '' : ' · ${_currentProduct.silhouette}'}',
+              style: AppTypography.labelLg.copyWith(color: AppColors.primary),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
-        // Rating: Fade In
+        const SizedBox(width: AppDimensions.gutterSm),
         StaggeredFadeSlide(
           controller: _entranceController,
           startInterval: 0.1,
           endInterval: 0.45,
-          slideOffset: Offset.zero, // Pure Fade In
+          slideOffset: Offset.zero,
           child: Row(
             children: [
-              const Icon(
-                Icons.star,
-                size: 18,
-                color: AppColors.primary,
-              ),
+              const Icon(Icons.star, size: 18, color: AppColors.primary),
               const SizedBox(width: AppDimensions.gutterXs),
               Text(
                 '4.9',
@@ -303,7 +466,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             endInterval: 0.5,
             slideOffset: const Offset(0, 0.3),
             child: Text(
-              widget.product.name,
+              _currentProduct.name,
               style: AppTypography.headlineLg,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -320,7 +483,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
           enableScale: true,
           startScale: 0.8,
           child: Text(
-            '\$${widget.product.price.toStringAsFixed(2)}',
+            '\$${_currentProduct.price.toStringAsFixed(2)}',
             style: AppTypography.headlineMd.copyWith(
               color: AppColors.primary,
               fontFeatures: const [FontFeature.tabularFigures()],
@@ -339,10 +502,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
       endInterval: 0.6,
       slideOffset: const Offset(0, 0.25),
       child: Text(
-        'Engineered with breathable knit mesh and dual-density responsive foam for effortless daily miles and crisp street style.',
-        style: AppTypography.bodyMd.copyWith(
-          color: AppColors.onSurfaceVariant,
-        ),
+        _currentProduct.description.isNotEmpty ? _currentProduct.description : 'Engineered with breathable knit mesh and dual-density responsive foam for effortless daily miles and crisp street style.',
+        style: AppTypography.bodyMd.copyWith(color: AppColors.onSurfaceVariant),
       ),
     );
   }
@@ -360,10 +521,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Select Size (US)',
-                style: AppTypography.titleMd,
-              ),
+              Text('Select Size (US)', style: AppTypography.titleMd),
               GestureDetector(
                 onTap: () {},
                 child: Text(
@@ -376,11 +534,17 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             ],
           ),
           const SizedBox(height: AppDimensions.gutterSm),
-          Row(
-            children: List.generate(_sizes.length, (index) {
-              final isSelected = index == _selectedSizeIndex;
-              return Expanded(
-                child: GestureDetector(
+          SizedBox(
+            height: 46,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.zero,
+              itemCount: _sizes.length,
+              separatorBuilder: (_, _) =>
+                  const SizedBox(width: AppDimensions.gutterSm),
+              itemBuilder: (context, index) {
+                final isSelected = index == _selectedSizeIndex;
+                return GestureDetector(
                   onTap: () {
                     setState(() {
                       _selectedSizeIndex = index;
@@ -389,18 +553,23 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 150),
                     curve: Curves.easeOutCubic,
-                    margin: EdgeInsets.only(
-                      right: index == _sizes.length - 1 ? 0 : AppDimensions.gutterSm,
-                    ),
+                    constraints: const BoxConstraints(minWidth: 56),
                     padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.gutterMd,
                       vertical: AppDimensions.gutterMd,
                     ),
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary : AppColors.surfaceContainerLow,
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.surfaceContainerLow,
                       border: Border.all(
-                        color: isSelected ? AppColors.primary : AppColors.outlineVariant,
+                        color: isSelected
+                            ? AppColors.primary
+                            : AppColors.outlineVariant,
                       ),
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusDefault),
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusDefault,
+                      ),
                       boxShadow: isSelected
                           ? const [
                               BoxShadow(
@@ -416,15 +585,19 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     child: Text(
                       _sizes[index],
                       style: AppTypography.labelMd.copyWith(
-                        color: isSelected ? AppColors.onPrimary : AppColors.onSurface,
-                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                        color: isSelected
+                            ? AppColors.onPrimary
+                            : AppColors.onSurface,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w600,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                   ),
-                ),
-              );
-            }),
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -530,7 +703,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      'Added $_quantity x ${widget.product.name} (US ${_sizes[_selectedSizeIndex]}) to cart',
+                      'Added $_quantity x ${_currentProduct.name} (US ${_sizes[_selectedSizeIndex]}) to cart',
                     ),
                     duration: const Duration(seconds: 1),
                     backgroundColor: AppColors.primary,

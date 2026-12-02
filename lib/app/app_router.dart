@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -235,20 +233,14 @@ final GoRouter appRouter = GoRouter(
       name: 'productDetails',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (context, state) {
-        final id = state.pathParameters['id'] ?? 'prod_1';
+        final id = state.pathParameters['id'] ?? '';
         final extraProduct = state.extra as ProductModel?;
 
-        final product =
-            extraProduct ??
-            ProductModel(
-              id: id,
-              name: 'Aero Pulse X1',
-              brand: 'Nike',
-              price: 165.00,
-              image: '',
-            );
-
-        return ProductDetailsScreen(product: product, heroTag: 'product-$id');
+        return ProductDetailsScreen(
+          productId: id,
+          initialProduct: extraProduct,
+          heroTag: 'product-$id',
+        );
       },
     ),
   ],

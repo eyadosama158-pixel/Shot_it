@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'package:shot_it/core/constants/app_colors.dart';
 import 'package:shot_it/core/constants/app_dimensions.dart';
 import 'package:shot_it/core/constants/app_typography.dart';
+import 'package:shot_it/data/models/product_model.dart';
 import 'package:shot_it/logic/cubits/cart/cart_cubit.dart';
 import 'package:shot_it/logic/cubits/product/product_cubit.dart';
+import 'package:shot_it/presentation/widgets/product_card.dart';
 import 'package:shot_it/presentation/widgets/running_shoe_monogram.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -31,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: RefreshIndicator(
           color: AppColors.primary,
           onRefresh: () async {
-            await context.read<ProductCubit>().loadProducts();
+            await context.read<ProductCubit>().loadProducts(forceRefresh: true);
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -458,119 +460,196 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // 6. Featured Sneakers (Two-Column Grid)
   Widget _buildFeaturedSneakers() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Featured Sneakers', style: AppTypography.headlineSm),
-            GestureDetector(
-              onTap: () => context.push('/search'),
-              child: Text(
-                'View all',
-                style: AppTypography.labelMd.copyWith(color: AppColors.primary),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppDimensions.gutterMd),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(
-            vertical: AppDimensions.gutterXl,
-            horizontal: AppDimensions.gutterLg,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-            border: Border.all(
-              color: AppColors.outlineVariant.withValues(alpha: 0.5),
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.inventory_2_outlined,
-                size: 36,
-                color: AppColors.outline,
-              ),
-              const SizedBox(height: AppDimensions.gutterSm),
-              Text(
-                'No products available',
-                style: AppTypography.titleMd.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: AppDimensions.gutterXs),
-              Text(
-                'Check back soon for new drops.',
-                style: AppTypography.bodySm.copyWith(color: AppColors.outline),
-              ),
-            ],
-          ),
-        ),
-      ],
+    return _buildProductSection(
+      title: 'Featured Sneakers',
+      actionLabel: 'View all',
+      emptySubtitle: 'Check back soon for new drops.',
+      emptyIcon: Icons.inventory_2_outlined,
+      selector: (state) => state.featured,
     );
   }
 
   // 7. New Arrivals (Two-Column Grid)
   Widget _buildNewArrivals() {
+    return _buildProductSection(
+      title: 'New Arrivals',
+      actionLabel: 'See all',
+      emptySubtitle: 'New seasonal collection arriving shortly.',
+      emptyIcon: Icons.new_releases_outlined,
+      selector: (state) => state.newArrivals,
+    );
+  }
+
+  Widget _buildProductSection({
+    required String title,
+    required String actionLabel,
+    required String emptySubtitle,
+    required IconData emptyIcon,
+    required List<ProductModel> Function(ProductLoaded state) selector,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('New Arrivals', style: AppTypography.headlineSm),
+            Text(title, style: AppTypography.headlineSm),
             GestureDetector(
               onTap: () => context.push('/search'),
               child: Text(
-                'See all',
+                actionLabel,
                 style: AppTypography.labelMd.copyWith(color: AppColors.primary),
               ),
             ),
           ],
         ),
         const SizedBox(height: AppDimensions.gutterMd),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(
-            vertical: AppDimensions.gutterXl,
-            horizontal: AppDimensions.gutterLg,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-            border: Border.all(
-              color: AppColors.outlineVariant.withValues(alpha: 0.5),
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.new_releases_outlined,
-                size: 36,
-                color: AppColors.outline,
-              ),
-              const SizedBox(height: AppDimensions.gutterSm),
-              Text(
-                'No products available',
-                style: AppTypography.titleMd.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: AppDimensions.gutterXs),
-              Text(
-                'New seasonal collection arriving shortly.',
-                style: AppTypography.bodySm.copyWith(color: AppColors.outline),
-              ),
-            ],
-          ),
+        BlocBuilder<ProductCubit, ProductState>(
+          builder: (context, state) {
+            if (state is ProductLoading || state is ProductInitial) {
+              return _buildSectionLoading();
+            }
+            if (state is ProductError) {
+              return _buildSectionError(state.message);
+            }
+            if (state is ProductLoaded) {
+              final products = selector(state);
+              if (products.isEmpty) {
+                return _buildSectionEmpty(emptyIcon, emptySubtitle);
+              }
+              return _buildProductGrid(products);
+            }
+            return _buildSectionLoading();
+          },
         ),
       ],
+    );
+  }
+
+  Widget _buildProductGrid(List<ProductModel> products) {
+    return GridView.builder(
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: products.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        childAspectRatio: 0.68,
+        crossAxisSpacing: AppDimensions.gutterMd,
+        mainAxisSpacing: AppDimensions.gutterMd,
+      ),
+      itemBuilder: (context, index) {
+        final product = products[index];
+        return ProductCard(
+          product: product,
+          onTap: () => context.push('/product/${product.id}', extra: product),
+        );
+      },
+    );
+  }
+
+  Widget _buildSectionLoading() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: AppDimensions.gutterXl),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+        border: Border.all(
+          color: AppColors.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+      child: const Center(
+        child: SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            color: AppColors.primary,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionError(String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppDimensions.gutterLg),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+        border: Border.all(
+          color: AppColors.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.cloud_off_outlined,
+            size: 36,
+            color: AppColors.error,
+          ),
+          const SizedBox(height: AppDimensions.gutterSm),
+          Text(
+            'Unable to load sneakers',
+            style: AppTypography.titleMd.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppDimensions.gutterXs),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySm.copyWith(color: AppColors.outline),
+          ),
+          const SizedBox(height: AppDimensions.gutterMd),
+          TextButton(
+            onPressed: () =>
+                context.read<ProductCubit>().loadProducts(forceRefresh: true),
+            child: Text(
+              'Try again',
+              style: AppTypography.labelMd.copyWith(color: AppColors.primary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSectionEmpty(IconData icon, String subtitle) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        vertical: AppDimensions.gutterXl,
+        horizontal: AppDimensions.gutterLg,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+        border: Border.all(
+          color: AppColors.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 36, color: AppColors.outline),
+          const SizedBox(height: AppDimensions.gutterSm),
+          Text(
+            'No products available',
+            style: AppTypography.titleMd.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppDimensions.gutterXs),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySm.copyWith(color: AppColors.outline),
+          ),
+        ],
+      ),
     );
   }
 }
