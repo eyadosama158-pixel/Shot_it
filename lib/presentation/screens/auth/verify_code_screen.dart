@@ -41,9 +41,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       if (!mounted) return;
       if (refreshedUser != null && refreshedUser.emailVerified) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Email verified! You can now log in.'),
-          ),
+          const SnackBar(content: Text('Email verified! You can now log in.')),
         );
         context.go('/login');
       } else {
@@ -75,7 +73,9 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('No active session. Please register or log in again.'),
+            content: Text(
+              'No active session. Please register or log in again.',
+            ),
           ),
         );
         return;

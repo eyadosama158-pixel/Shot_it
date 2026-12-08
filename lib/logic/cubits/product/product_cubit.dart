@@ -94,24 +94,6 @@ class ProductCubit extends Cubit<ProductState> {
     );
   }
 
-  void toggleFavorite(String productId) {
-    ProductModel toggle(ProductModel product) {
-      if (product.id == productId) {
-        return product.copyWith(isFavorite: !product.isFavorite);
-      }
-      return product;
-    }
-
-    _products = _products.map(toggle).toList(growable: false);
-    _updateLoaded(
-      (current) => current.copyWith(
-        products: current.products.map(toggle).toList(growable: false),
-        featured: current.featured.map(toggle).toList(growable: false),
-        newArrivals: current.newArrivals.map(toggle).toList(growable: false),
-      ),
-    );
-  }
-
   void _updateLoaded(ProductLoaded Function(ProductLoaded) update) {
     final current = state;
     if (current is ProductLoaded) {

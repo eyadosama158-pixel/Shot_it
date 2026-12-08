@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
@@ -159,11 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildDefaultAvatarIcon() {
     return const Center(
-      child: Icon(
-        Icons.person_rounded,
-        size: 48,
-        color: AppColors.primary,
-      ),
+      child: Icon(Icons.person_rounded, size: 48, color: AppColors.primary),
     );
   }
 
@@ -176,9 +173,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (state is AuthUnauthenticated) {
           context.go('/login');
         } else if (state is AuthError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       child: Scaffold(
@@ -298,12 +294,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       'Orders',
                       '14',
                       Icons.local_shipping_outlined,
-                    ),
-                    const SizedBox(width: AppDimensions.gutterSm),
-                    _buildStatItem(
-                      'Wishlist',
-                      '6',
-                      Icons.favorite_border_rounded,
                     ),
                     const SizedBox(width: AppDimensions.gutterSm),
                     _buildStatItem('Reward Pts', '420', Icons.stars_rounded),

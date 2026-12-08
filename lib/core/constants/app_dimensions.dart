@@ -62,9 +62,14 @@ class AppAssets {
   AppAssets._();
 
   static const String logo = 'assets/images/logo/shot_it_logo.png';
-  static const String promoBanner = 'assets/images/banners/promo_banner_sneaker.jpg';
-  static const String sneakerAeroPulse = 'assets/images/products/sneaker_aero_pulse.jpg';
-  static const String sneakerCourtGlide = 'assets/images/products/sneaker_court_glide.jpg';
-  static const String sneakerVelocityCarbon = 'assets/images/products/sneaker_velocity_pro.jpg';
-  static const String sneakerStreetFlux = 'assets/images/products/sneaker_street_flux.jpg';
+  static const String promoBanner =
+      'assets/images/banners/promo_banner_sneaker.jpg';
+  static const String sneakerAeroPulse =
+      'assets/images/products/sneaker_aero_pulse.jpg';
+  static const String sneakerCourtGlide =
+      'assets/images/products/sneaker_court_glide.jpg';
+  static const String sneakerVelocityCarbon =
+      'assets/images/products/sneaker_velocity_pro.jpg';
+  static const String sneakerStreetFlux =
+      'assets/images/products/sneaker_street_flux.jpg';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
@@ -9,17 +10,18 @@ class OrderDetailsScreen extends StatelessWidget {
   final String orderId;
   final Map<String, dynamic>? orderData;
 
-  const OrderDetailsScreen({
-    super.key,
-    required this.orderId,
-    this.orderData,
-  });
+  const OrderDetailsScreen({super.key, required this.orderId, this.orderData});
 
   @override
   Widget build(BuildContext context) {
     final status = orderData?['status'] ?? 'Delivered';
     final total = orderData?['total'] ?? 325.00;
-    final address = orderData?['address'] ?? '742 Evergreen Terrace, Springfield';
+    final address =
+        orderData?['address'] ?? '742 Evergreen Terrace, Springfield';
+    final phone = orderData?['phone'] as String? ?? '+1 (555) 019-2834';
+    final deliveryData = orderData?['deliveryAddress'];
+    final unitLine = _unitLine(deliveryData);
+    final instructions = _instructions(deliveryData);
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -27,7 +29,10 @@ class OrderDetailsScreen extends StatelessWidget {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.onSurface),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: AppColors.onSurface,
+          ),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -55,7 +60,9 @@ class OrderDetailsScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.primaryContainer.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,11 +78,15 @@ class OrderDetailsScreen extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                            borderRadius: BorderRadius.circular(
+                              AppDimensions.radiusFull,
+                            ),
                           ),
                           child: Text(
                             status as String,
-                            style: AppTypography.labelSm.copyWith(color: AppColors.onPrimary),
+                            style: AppTypography.labelSm.copyWith(
+                              color: AppColors.onPrimary,
+                            ),
                           ),
                         ),
                       ],
@@ -83,7 +94,9 @@ class OrderDetailsScreen extends StatelessWidget {
                     const SizedBox(height: AppDimensions.gutterSm),
                     Text(
                       'Expected delivery in 2-3 business days',
-                      style: AppTypography.bodySm.copyWith(color: AppColors.onSurfaceVariant),
+                      style: AppTypography.bodySm.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -119,12 +132,18 @@ class OrderDetailsScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                  border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+                  border: Border.all(
+                    color: AppColors.outlineVariant.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.location_on_rounded, size: 20, color: AppColors.primary),
+                    const Icon(
+                      Icons.location_on_rounded,
+                      size: 20,
+                      color: AppColors.primary,
+                    ),
                     const SizedBox(width: AppDimensions.gutterSm),
                     Expanded(
                       child: Column(
@@ -134,12 +153,34 @@ class OrderDetailsScreen extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             address as String,
-                            style: AppTypography.bodySm.copyWith(color: AppColors.onSurfaceVariant),
+                            style: AppTypography.bodySm.copyWith(
+                              color: AppColors.onSurfaceVariant,
+                            ),
                           ),
+                          if (unitLine.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              unitLine,
+                              style: AppTypography.bodySm.copyWith(
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                          if (instructions.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              instructions,
+                              style: AppTypography.bodySm.copyWith(
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                           const SizedBox(height: 2),
                           Text(
-                            '+1 (555) 019-2834',
-                            style: AppTypography.bodySm.copyWith(color: AppColors.onSurfaceVariant),
+                            phone,
+                            style: AppTypography.bodySm.copyWith(
+                              color: AppColors.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),
@@ -157,7 +198,9 @@ class OrderDetailsScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                  border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+                  border: Border.all(
+                    color: AppColors.outlineVariant.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: Column(
                   children: [
@@ -183,7 +226,9 @@ class OrderDetailsScreen extends StatelessWidget {
                         Text('Total Amount', style: AppTypography.titleLg),
                         Text(
                           '\$${(total as double).toStringAsFixed(2)}',
-                          style: AppTypography.headlineMd.copyWith(color: AppColors.primary),
+                          style: AppTypography.headlineMd.copyWith(
+                            color: AppColors.primary,
+                          ),
                         ),
                       ],
                     ),
@@ -199,15 +244,21 @@ class OrderDetailsScreen extends StatelessWidget {
                   onPressed: () => context.go('/home'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: AppDimensions.gutterMd),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppDimensions.gutterMd,
+                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusFull,
+                      ),
                     ),
                     elevation: 4,
                   ),
                   child: Text(
                     'Continue Shopping',
-                    style: AppTypography.labelLg.copyWith(color: AppColors.onPrimary),
+                    style: AppTypography.labelLg.copyWith(
+                      color: AppColors.onPrimary,
+                    ),
                   ),
                 ),
               ),
@@ -230,7 +281,9 @@ class OrderDetailsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: AppColors.outlineVariant.withValues(alpha: 0.5),
+        ),
       ),
       child: Row(
         children: [
@@ -245,7 +298,12 @@ class OrderDetailsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(brand, style: AppTypography.labelSm.copyWith(color: AppColors.primary)),
+                Text(
+                  brand,
+                  style: AppTypography.labelSm.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
                 Text(name, style: AppTypography.titleMd),
                 Text('Size: US $size · Qty: $qty', style: AppTypography.bodySm),
               ],
@@ -259,5 +317,29 @@ class OrderDetailsScreen extends StatelessWidget {
       ),
     );
   }
-}
 
+  String _unitLine(dynamic deliveryData) {
+    if (deliveryData is! Map) return '';
+    final parts = <String>[];
+    final building = _value(deliveryData['building']);
+    final apartment = _value(deliveryData['apartment']);
+    final floor = _value(deliveryData['floor']);
+    final landmark = _value(deliveryData['landmark']);
+    if (building != null) parts.add('Bldg $building');
+    if (apartment != null) parts.add('Apt $apartment');
+    if (floor != null) parts.add('Floor $floor');
+    if (landmark != null) parts.add('Near $landmark');
+    return parts.join(' · ');
+  }
+
+  String _instructions(dynamic deliveryData) {
+    if (deliveryData is! Map) return '';
+    return _value(deliveryData['deliveryInstructions']) ?? '';
+  }
+
+  String? _value(dynamic value) {
+    if (value == null) return null;
+    final text = value.toString().trim();
+    return text.isEmpty ? null : text;
+  }
+}

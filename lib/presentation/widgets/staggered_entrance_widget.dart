@@ -32,36 +32,32 @@ class StaggeredFadeSlide extends StatelessWidget {
 
     final curved = CurvedAnimation(
       parent: controller,
-      curve: Interval(
-        startInterval,
-        endInterval,
-        curve: Curves.easeOutCubic,
-      ),
+      curve: Interval(startInterval, endInterval, curve: Curves.easeOutCubic),
     );
 
-    final opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(curved);
-    final slideAnimation = Tween<Offset>(begin: slideOffset, end: Offset.zero).animate(curved);
+    final opacityAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(curved);
+    final slideAnimation = Tween<Offset>(
+      begin: slideOffset,
+      end: Offset.zero,
+    ).animate(curved);
 
     Widget result = child;
 
     if (enableScale) {
-      final scaleAnimation = Tween<double>(begin: startScale, end: 1.0).animate(curved);
-      result = ScaleTransition(
-        scale: scaleAnimation,
-        child: result,
-      );
+      final scaleAnimation = Tween<double>(
+        begin: startScale,
+        end: 1.0,
+      ).animate(curved);
+      result = ScaleTransition(scale: scaleAnimation, child: result);
     }
 
     if (slideOffset != Offset.zero) {
-      result = SlideTransition(
-        position: slideAnimation,
-        child: result,
-      );
+      result = SlideTransition(position: slideAnimation, child: result);
     }
 
-    return FadeTransition(
-      opacity: opacityAnimation,
-      child: result,
-    );
+    return FadeTransition(opacity: opacityAnimation, child: result);
   }
 }

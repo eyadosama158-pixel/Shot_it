@@ -31,13 +31,16 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   late final AnimationController _entranceController;
   int _selectedSizeIndex = 2;
   int _quantity = 1;
-  bool _isFavorite = false;
   bool _isLoading = false;
   String? _error;
   ProductModel? _product;
   List<String> _sizes = const ['7', '8', '9', '10', '11'];
 
   ProductModel get _currentProduct => _product!;
+
+  double get _unitPrice => _currentProduct.price;
+
+  double get _totalPrice => _unitPrice * _quantity;
 
   @override
   void initState() {
@@ -57,7 +60,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   }
 
   void _applyProduct(ProductModel product) {
-    _isFavorite = product.isFavorite;
     _sizes = product.sizes.isNotEmpty
         ? product.sizes
         : const ['7', '8', '9', '10', '11'];
@@ -148,6 +150,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     _buildSizeSelector(),
                     const SizedBox(height: AppDimensions.gutterXl),
                     _buildQuantityAndAddToCart(context),
+                    const SizedBox(height: AppDimensions.gutterLg),
+                    _buildTotalPrice(),
                     const SizedBox(height: AppDimensions.gutterXl),
                   ],
                 ),
@@ -295,27 +299,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             ),
           ),
           Text('Sneaker Details', style: AppTypography.headlineSm),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                _isFavorite = !_isFavorite;
-              });
-              context.read<ProductCubit>().toggleFavorite(_currentProduct.id);
-            },
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceContainerLow,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                _isFavorite ? Icons.favorite : Icons.favorite_border,
-                size: 20,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
+          const SizedBox(width: 40),
         ],
       ),
     );
@@ -604,7 +588,31 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     );
   }
 
-  // 7. Quantity Selector & Add to Cart
+  // 7. Live order total (unit price stays fixed, total scales with quantity)
+  Widget _buildTotalPrice() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text('Total', style: AppTypography.titleMd),
+        TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: _totalPrice),
+          duration: const Duration(milliseconds: 800),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, child) {
+            return Text(
+              '\$${value.toStringAsFixed(2)}',
+              style: AppTypography.headlineMd.copyWith(
+                color: AppColors.primary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  // 8. Quantity Selector & Add to Cart
   Widget _buildQuantityAndAddToCart(BuildContext context) {
     return Row(
       children: [
@@ -697,9 +705,11 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             startScale: 0.9,
             child: GestureDetector(
               onTap: () {
-                for (int i = 0; i < _quantity; i++) {
-                  context.read<CartCubit>().addItem();
-                }
+                context.read<CartCubit>().addItem(
+                  product: _currentProduct,
+                  size: _sizes[_selectedSizeIndex],
+                  quantity: _quantity,
+                );
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(

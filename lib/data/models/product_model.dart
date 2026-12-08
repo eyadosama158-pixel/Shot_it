@@ -12,7 +12,6 @@ class ProductModel {
   final List<String> gender;
   final String released;
   final String? badge;
-  final bool isFavorite;
 
   const ProductModel({
     required this.id,
@@ -28,7 +27,6 @@ class ProductModel {
     this.gender = const [],
     this.released = '',
     this.badge,
-    this.isFavorite = false,
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
@@ -51,9 +49,6 @@ class ProductModel {
       gender: _toStringList(json['gender']),
       released: _toString(json['released']),
       badge: _toStringOrNull(json['badge']),
-      isFavorite: json['isFavorite'] is bool
-          ? json['isFavorite'] as bool
-          : false,
     );
   }
 
@@ -91,7 +86,6 @@ class ProductModel {
       'gender': gender,
       'released': released,
       'badge': badge,
-      'isFavorite': isFavorite,
     };
   }
 
@@ -109,7 +103,6 @@ class ProductModel {
     List<String>? gender,
     String? released,
     String? badge,
-    bool? isFavorite,
   }) {
     return ProductModel(
       id: id ?? this.id,
@@ -125,7 +118,6 @@ class ProductModel {
       gender: gender ?? this.gender,
       released: released ?? this.released,
       badge: badge ?? this.badge,
-      isFavorite: isFavorite ?? this.isFavorite,
     );
   }
 

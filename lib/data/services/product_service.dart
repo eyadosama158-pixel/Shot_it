@@ -141,7 +141,6 @@ class JsonProductService implements ProductService {
           brand: 'Nike',
           price: 165.00,
           image: 'assets/images/products/sneaker_aero_pulse.jpg',
-          isFavorite: true,
         ),
         ProductModel(
           id: 'prod_2',
@@ -149,7 +148,6 @@ class JsonProductService implements ProductService {
           brand: 'Adidas',
           price: 148.00,
           image: 'assets/images/products/sneaker_court_glide.jpg',
-          isFavorite: false,
         ),
         ProductModel(
           id: 'prod_3',
@@ -158,7 +156,6 @@ class JsonProductService implements ProductService {
           price: 210.00,
           image: 'assets/images/products/sneaker_velocity_pro.jpg',
           badge: 'New',
-          isFavorite: false,
         ),
         ProductModel(
           id: 'prod_4',
@@ -167,7 +164,6 @@ class JsonProductService implements ProductService {
           price: 132.00,
           image: 'assets/images/products/sneaker_street_flux.jpg',
           badge: 'New',
-          isFavorite: false,
         ),
       ];
     }

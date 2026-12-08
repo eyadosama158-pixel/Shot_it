@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
@@ -11,12 +12,36 @@ class CategoriesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final categories = [
-      {'name': 'Running', 'count': '48 models', 'icon': Icons.directions_run_rounded},
-      {'name': 'Basketball', 'count': '32 models', 'icon': Icons.sports_basketball_rounded},
-      {'name': 'Lifestyle', 'count': '64 models', 'icon': Icons.skateboarding_rounded},
-      {'name': 'Training & Gym', 'count': '26 models', 'icon': Icons.fitness_center_rounded},
-      {'name': 'Court Classics', 'count': '18 models', 'icon': Icons.sports_tennis_rounded},
-      {'name': 'Limited Editions', 'count': '12 drops', 'icon': Icons.bolt_rounded},
+      {
+        'name': 'Running',
+        'count': '48 models',
+        'icon': Icons.directions_run_rounded,
+      },
+      {
+        'name': 'Basketball',
+        'count': '32 models',
+        'icon': Icons.sports_basketball_rounded,
+      },
+      {
+        'name': 'Lifestyle',
+        'count': '64 models',
+        'icon': Icons.skateboarding_rounded,
+      },
+      {
+        'name': 'Training & Gym',
+        'count': '26 models',
+        'icon': Icons.fitness_center_rounded,
+      },
+      {
+        'name': 'Court Classics',
+        'count': '18 models',
+        'icon': Icons.sports_tennis_rounded,
+      },
+      {
+        'name': 'Limited Editions',
+        'count': '12 drops',
+        'icon': Icons.bolt_rounded,
+      },
     ];
 
     return Scaffold(
@@ -25,7 +50,10 @@ class CategoriesScreen extends StatelessWidget {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.onSurface),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: AppColors.onSurface,
+          ),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -44,7 +72,8 @@ class CategoriesScreen extends StatelessWidget {
             vertical: AppDimensions.gutterLg,
           ),
           itemCount: categories.length,
-          separatorBuilder: (_, _) => const SizedBox(height: AppDimensions.gutterMd),
+          separatorBuilder: (_, _) =>
+              const SizedBox(height: AppDimensions.gutterMd),
           itemBuilder: (context, index) {
             final cat = categories[index];
             return GestureDetector(
@@ -54,7 +83,9 @@ class CategoriesScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                  border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.6)),
+                  border: Border.all(
+                    color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                  ),
                 ),
                 child: Row(
                   children: [

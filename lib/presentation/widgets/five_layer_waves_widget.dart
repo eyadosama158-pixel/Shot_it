@@ -14,8 +14,22 @@ class FiveLayerWavesPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     final path1 = Path()
       ..moveTo(0 * scaleX, 54 * scaleY)
-      ..cubicTo(68 * scaleX, 18 * scaleY, 142 * scaleX, 22 * scaleY, 212 * scaleX, 58 * scaleY)
-      ..cubicTo(282 * scaleX, 94 * scaleY, 338 * scaleX, 88 * scaleY, 390 * scaleX, 48 * scaleY)
+      ..cubicTo(
+        68 * scaleX,
+        18 * scaleY,
+        142 * scaleX,
+        22 * scaleY,
+        212 * scaleX,
+        58 * scaleY,
+      )
+      ..cubicTo(
+        282 * scaleX,
+        94 * scaleY,
+        338 * scaleX,
+        88 * scaleY,
+        390 * scaleX,
+        48 * scaleY,
+      )
       ..lineTo(390 * scaleX, 192 * scaleY)
       ..lineTo(0 * scaleX, 192 * scaleY)
       ..close();
@@ -27,8 +41,22 @@ class FiveLayerWavesPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     final path2 = Path()
       ..moveTo(0 * scaleX, 78 * scaleY)
-      ..cubicTo(78 * scaleX, 44 * scaleY, 150 * scaleX, 104 * scaleY, 228 * scaleX, 76 * scaleY)
-      ..cubicTo(302 * scaleX, 50 * scaleY, 350 * scaleX, 42 * scaleY, 390 * scaleX, 70 * scaleY)
+      ..cubicTo(
+        78 * scaleX,
+        44 * scaleY,
+        150 * scaleX,
+        104 * scaleY,
+        228 * scaleX,
+        76 * scaleY,
+      )
+      ..cubicTo(
+        302 * scaleX,
+        50 * scaleY,
+        350 * scaleX,
+        42 * scaleY,
+        390 * scaleX,
+        70 * scaleY,
+      )
       ..lineTo(390 * scaleX, 192 * scaleY)
       ..lineTo(0 * scaleX, 192 * scaleY)
       ..close();
@@ -40,8 +68,22 @@ class FiveLayerWavesPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     final path3 = Path()
       ..moveTo(0 * scaleX, 104 * scaleY)
-      ..cubicTo(86 * scaleX, 76 * scaleY, 158 * scaleX, 124 * scaleY, 242 * scaleX, 98 * scaleY)
-      ..cubicTo(314 * scaleX, 76 * scaleY, 356 * scaleX, 88 * scaleY, 390 * scaleX, 106 * scaleY)
+      ..cubicTo(
+        86 * scaleX,
+        76 * scaleY,
+        158 * scaleX,
+        124 * scaleY,
+        242 * scaleX,
+        98 * scaleY,
+      )
+      ..cubicTo(
+        314 * scaleX,
+        76 * scaleY,
+        356 * scaleX,
+        88 * scaleY,
+        390 * scaleX,
+        106 * scaleY,
+      )
       ..lineTo(390 * scaleX, 192 * scaleY)
       ..lineTo(0 * scaleX, 192 * scaleY)
       ..close();
@@ -53,8 +95,22 @@ class FiveLayerWavesPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     final path4 = Path()
       ..moveTo(0 * scaleX, 130 * scaleY)
-      ..cubicTo(96 * scaleX, 106 * scaleY, 178 * scaleX, 148 * scaleY, 266 * scaleX, 124 * scaleY)
-      ..cubicTo(328 * scaleX, 108 * scaleY, 364 * scaleX, 118 * scaleY, 390 * scaleX, 132 * scaleY)
+      ..cubicTo(
+        96 * scaleX,
+        106 * scaleY,
+        178 * scaleX,
+        148 * scaleY,
+        266 * scaleX,
+        124 * scaleY,
+      )
+      ..cubicTo(
+        328 * scaleX,
+        108 * scaleY,
+        364 * scaleX,
+        118 * scaleY,
+        390 * scaleX,
+        132 * scaleY,
+      )
       ..lineTo(390 * scaleX, 192 * scaleY)
       ..lineTo(0 * scaleX, 192 * scaleY)
       ..close();
@@ -66,8 +122,22 @@ class FiveLayerWavesPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     final path5 = Path()
       ..moveTo(0 * scaleX, 158 * scaleY)
-      ..cubicTo(104 * scaleX, 140 * scaleY, 192 * scaleX, 172 * scaleY, 282 * scaleX, 152 * scaleY)
-      ..cubicTo(336 * scaleX, 140 * scaleY, 368 * scaleX, 148 * scaleY, 390 * scaleX, 160 * scaleY)
+      ..cubicTo(
+        104 * scaleX,
+        140 * scaleY,
+        192 * scaleX,
+        172 * scaleY,
+        282 * scaleX,
+        152 * scaleY,
+      )
+      ..cubicTo(
+        336 * scaleX,
+        140 * scaleY,
+        368 * scaleX,
+        148 * scaleY,
+        390 * scaleX,
+        160 * scaleY,
+      )
       ..lineTo(390 * scaleX, 192 * scaleY)
       ..lineTo(0 * scaleX, 192 * scaleY)
       ..close();
@@ -81,19 +151,14 @@ class FiveLayerWavesPainter extends CustomPainter {
 class FiveLayerWavesWidget extends StatelessWidget {
   final double height;
 
-  const FiveLayerWavesWidget({
-    super.key,
-    this.height = 192,
-  });
+  const FiveLayerWavesWidget({super.key, this.height = 192});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: height,
-      child: CustomPaint(
-        painter: FiveLayerWavesPainter(),
-      ),
+      child: CustomPaint(painter: FiveLayerWavesPainter()),
     );
   }
 }

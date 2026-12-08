@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
 import '../../core/constants/app_typography.dart';
@@ -7,10 +8,7 @@ import '../../core/constants/app_typography.dart';
 class MainShellLayout extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
-  const MainShellLayout({
-    super.key,
-    required this.navigationShell,
-  });
+  const MainShellLayout({super.key, required this.navigationShell});
 
   @override
   Widget build(BuildContext context) {
@@ -35,9 +33,18 @@ class MainShellLayout extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildNavItem(0, 'Home', Icons.home_rounded, Icons.home_outlined),
-              _buildNavItem(1, 'Explore', Icons.grid_view_rounded, Icons.grid_view_outlined),
-              _buildNavItem(2, 'Wishlist', Icons.favorite_rounded, Icons.favorite_border_rounded),
-              _buildNavItem(3, 'Profile', Icons.person_rounded, Icons.person_outline_rounded),
+              _buildNavItem(
+                1,
+                'Explore',
+                Icons.grid_view_rounded,
+                Icons.grid_view_outlined,
+              ),
+              _buildNavItem(
+                2,
+                'Profile',
+                Icons.person_rounded,
+                Icons.person_outline_rounded,
+              ),
             ],
           ),
         ),

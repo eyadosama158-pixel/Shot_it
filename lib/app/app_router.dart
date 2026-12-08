@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:shot_it/core/constants/app_colors.dart';
 import 'package:shot_it/core/constants/app_dimensions.dart';
 import 'package:shot_it/core/constants/app_typography.dart';
+import 'package:shot_it/data/models/delivery_address_model.dart';
 import 'package:shot_it/data/models/product_model.dart';
+import 'package:shot_it/data/repositories/location_repository.dart';
+import 'package:shot_it/data/services/location_service.dart';
+import 'package:shot_it/data/services/nominatim_service.dart';
+import 'package:shot_it/logic/cubits/location/location_cubit.dart';
+import 'package:shot_it/presentation/screens/location/location_picker_screen.dart';
 
 import 'package:shot_it/presentation/screens/splash/splash_screen.dart';
 import 'package:shot_it/presentation/screens/onboarding/onboarding_screen.dart';
@@ -21,7 +28,6 @@ import 'package:shot_it/presentation/screens/cart/shopping_cart_screen.dart';
 import 'package:shot_it/presentation/screens/checkout/checkout_screen.dart';
 import 'package:shot_it/presentation/screens/checkout/order_details_screen.dart';
 import 'package:shot_it/presentation/screens/profile/profile_screen.dart';
-import 'package:shot_it/presentation/screens/wishlist/wishlist_screen.dart';
 import 'package:shot_it/presentation/screens/product_details/product_details_screen.dart';
 import 'package:shot_it/presentation/widgets/main_shell_layout.dart';
 
@@ -178,15 +184,6 @@ final GoRouter appRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/wishlist',
-              name: 'wishlist',
-              builder: (context, state) => const WishlistScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
               path: '/profile',
               name: 'profile',
               builder: (context, state) => const ProfileScreen(),
@@ -226,6 +223,22 @@ final GoRouter appRouter = GoRouter(
         final orderData = state.extra as Map<String, dynamic>?;
 
         return OrderDetailsScreen(orderId: orderId, orderData: orderData);
+      },
+    ),
+    GoRoute(
+      path: '/location-picker',
+      name: 'locationPicker',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) {
+        final initialAddress = state.extra as DeliveryAddressModel?;
+        return BlocProvider<LocationCubit>(
+          create: (_) => LocationCubit(
+            LocationRepository(NominatimService()),
+            LocationService(),
+            initialAddress: initialAddress,
+          ),
+          child: const LocationPickerScreen(),
+        );
       },
     ),
     GoRoute(

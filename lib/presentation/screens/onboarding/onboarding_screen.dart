@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
@@ -63,7 +64,9 @@ class OnboardingScreen extends StatelessWidget {
                     child: Container(
                       decoration: BoxDecoration(
                         color: AppColors.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
+                        borderRadius: BorderRadius.circular(
+                          AppDimensions.radiusXl,
+                        ),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: Stack(
@@ -136,7 +139,9 @@ class OnboardingScreen extends StatelessWidget {
                         height: 8,
                         decoration: BoxDecoration(
                           color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                          borderRadius: BorderRadius.circular(
+                            AppDimensions.radiusFull,
+                          ),
                         ),
                       ),
                       const SizedBox(width: AppDimensions.gutterSm),
@@ -176,7 +181,9 @@ class OnboardingScreen extends StatelessWidget {
                           vertical: AppDimensions.gutterMd,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                          borderRadius: BorderRadius.circular(
+                            AppDimensions.radiusFull,
+                          ),
                         ),
                       ),
                       child: Text(
@@ -198,7 +205,9 @@ class OnboardingScreen extends StatelessWidget {
                           vertical: AppDimensions.gutterMd,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                          borderRadius: BorderRadius.circular(
+                            AppDimensions.radiusFull,
+                          ),
                         ),
                         elevation: 0,
                         shadowColor: Colors.transparent,

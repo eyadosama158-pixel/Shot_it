@@ -1,22 +1,18 @@
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
 
 class RunningShoeMonogram extends StatelessWidget {
   final double size;
 
-  const RunningShoeMonogram({
-    super.key,
-    this.size = 24.0,
-  });
+  const RunningShoeMonogram({super.key, this.size = 24.0});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _RunningShoePainter(),
-      ),
+      child: CustomPaint(painter: _RunningShoePainter()),
     );
   }
 }
