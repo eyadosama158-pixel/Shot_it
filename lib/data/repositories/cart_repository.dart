@@ -1,4 +1,4 @@
-﻿import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../local/hive_order_cart_local_data_source.dart';
 import '../../logic/cubits/cart/cart_cubit.dart';
@@ -7,7 +7,8 @@ class CartRepository {
   final CartLocalDataSource _local;
   final FirebaseAuth _auth;
 
-  CartRepository(this._local, {FirebaseAuth? auth}) : _auth = auth ?? FirebaseAuth.instance;
+  CartRepository(this._local, {FirebaseAuth? auth})
+    : _auth = auth ?? FirebaseAuth.instance;
 
   String? get _uid => _auth.currentUser?.uid;
 

@@ -1,4 +1,4 @@
-﻿import 'package:hive/hive.dart';
+import 'package:hive/hive.dart';
 
 import '../../logic/cubits/cart/cart_cubit.dart';
 import '../models/product_model.dart';
@@ -98,7 +98,11 @@ class OrderLocalDataSource {
     await box.add(record);
   }
 
-  Future<void> updateSyncStatus(String uid, String orderId, String syncStatus) async {
+  Future<void> updateSyncStatus(
+    String uid,
+    String orderId,
+    String syncStatus,
+  ) async {
     final box = await _box(uid);
     for (final r in box.values) {
       if (r.orderId == orderId) {

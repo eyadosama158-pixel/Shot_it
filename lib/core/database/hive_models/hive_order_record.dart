@@ -1,4 +1,4 @@
-﻿import 'package:hive/hive.dart';
+import 'package:hive/hive.dart';
 
 import '../hive_type_ids.dart';
 import 'hive_order_item.dart';

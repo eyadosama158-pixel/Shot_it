@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -15,9 +15,12 @@ class OrderRepository {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
 
-  OrderRepository(this._local, {FirebaseFirestore? firestore, FirebaseAuth? auth})
-      : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+  OrderRepository(
+    this._local, {
+    FirebaseFirestore? firestore,
+    FirebaseAuth? auth,
+  }) : _firestore = firestore ?? FirebaseFirestore.instance,
+       _auth = auth ?? FirebaseAuth.instance;
 
   String get _uid {
     final uid = _auth.currentUser?.uid;
@@ -35,19 +38,24 @@ class OrderRepository {
   }) async {
     final uid = _uid;
     final now = DateTime.now();
-    final raw = 'ORD-${now.millisecondsSinceEpoch}-$uid'.replaceAll(RegExp(r'[^A-Za-z0-9-]'), '');
+    final raw = 'ORD-${now.millisecondsSinceEpoch}-$uid'.replaceAll(
+      RegExp(r'[^A-Za-z0-9-]'),
+      '',
+    );
     final orderId = raw.length > 40 ? raw.substring(0, 40) : raw;
 
     final items = cartItems
-        .map((c) => OrderItemRecord(
-              productId: c.product.id,
-              productName: c.product.name,
-              productImage: c.product.image,
-              selectedSize: c.size,
-              unitPrice: c.unitPrice,
-              quantity: c.quantity,
-              itemTotal: c.subtotal,
-            ))
+        .map(
+          (c) => OrderItemRecord(
+            productId: c.product.id,
+            productName: c.product.name,
+            productImage: c.product.image,
+            selectedSize: c.size,
+            unitPrice: c.unitPrice,
+            quantity: c.quantity,
+            itemTotal: c.subtotal,
+          ),
+        )
         .toList();
 
     final record = OrderRecordModel(
@@ -76,10 +84,10 @@ class OrderRepository {
           .collection('orders')
           .doc(orderId)
           .set({
-        ...record.toFirestoreMap(),
-        'createdAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+            ...record.toFirestoreMap(),
+            'createdAt': FieldValue.serverTimestamp(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
       await _local.updateSyncStatus(uid, orderId, 'synced');
       return record.copyWith(syncStatus: 'synced');
     } catch (_) {
@@ -99,9 +107,18 @@ class OrderRepository {
   Future<List<OrderRecordModel>> fetchCloudOrders() async {
     final uid = _auth.currentUser?.uid;
     if (uid == null || uid.isEmpty) return const <OrderRecordModel>[];
-    final snap = await _firestore.collection('users').doc(uid).collection('orders').get();
+    final snap = await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('orders')
+        .get();
     return snap.docs
-        .map<OrderRecordModel>((d) => OrderRecordModel.fromMap({'id': d.id, ...d.data()}, fallbackId: d.id))
+        .map<OrderRecordModel>(
+          (d) => OrderRecordModel.fromMap({
+            'id': d.id,
+            ...d.data(),
+          }, fallbackId: d.id),
+        )
         .toList();
   }
 
@@ -132,9 +149,18 @@ class OrderRepository {
     final local = await _local.getOrder(uid, orderId);
     if (local != null) return _fromHive(local);
     try {
-      final doc = await _firestore.collection('users').doc(uid).collection('orders').doc(orderId).get();
+      final doc = await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('orders')
+          .doc(orderId)
+          .get();
       final data = doc.data();
-      if (doc.exists && data != null) return OrderRecordModel.fromMap({'id': doc.id, ...data}, fallbackId: doc.id);
+      if (doc.exists && data != null)
+        return OrderRecordModel.fromMap({
+          'id': doc.id,
+          ...data,
+        }, fallbackId: doc.id);
     } catch (_) {}
     return null;
   }
@@ -145,21 +171,25 @@ class OrderRepository {
       userId: o.userId,
       status: o.status,
       items: o.items
-          .map((i) => HiveOrderItem(
-                productId: i.productId,
-                productName: i.productName,
-                productImage: i.productImage,
-                selectedSize: i.selectedSize,
-                unitPrice: i.unitPrice,
-                quantity: i.quantity,
-                itemTotal: i.itemTotal,
-              ))
+          .map(
+            (i) => HiveOrderItem(
+              productId: i.productId,
+              productName: i.productName,
+              productImage: i.productImage,
+              selectedSize: i.selectedSize,
+              unitPrice: i.unitPrice,
+              quantity: i.quantity,
+              itemTotal: i.itemTotal,
+            ),
+          )
           .toList(),
       subtotal: o.subtotal,
       deliveryFee: o.deliveryFee,
       totalAmount: o.totalAmount,
       phoneNumber: o.phoneNumber,
-      deliveryAddressJson: o.deliveryAddress == null ? '' : jsonEncode(o.deliveryAddress!.toJson()),
+      deliveryAddressJson: o.deliveryAddress == null
+          ? ''
+          : jsonEncode(o.deliveryAddress!.toJson()),
       createdAt: o.createdAt,
       updatedAt: o.updatedAt,
       syncStatus: o.syncStatus,
@@ -170,7 +200,9 @@ class OrderRepository {
     DeliveryAddressModel? addr;
     if (r.deliveryAddressJson.isNotEmpty) {
       try {
-        addr = DeliveryAddressModel.fromJson(Map<String, dynamic>.from(jsonDecode(r.deliveryAddressJson) as Map));
+        addr = DeliveryAddressModel.fromJson(
+          Map<String, dynamic>.from(jsonDecode(r.deliveryAddressJson) as Map),
+        );
       } catch (_) {}
     }
     return OrderRecordModel(
@@ -178,15 +210,17 @@ class OrderRepository {
       userId: r.userId,
       status: r.status,
       items: r.items
-          .map((i) => OrderItemRecord(
-                productId: i.productId,
-                productName: i.productName,
-                productImage: i.productImage,
-                selectedSize: i.selectedSize,
-                unitPrice: i.unitPrice,
-                quantity: i.quantity,
-                itemTotal: i.itemTotal,
-              ))
+          .map(
+            (i) => OrderItemRecord(
+              productId: i.productId,
+              productName: i.productName,
+              productImage: i.productImage,
+              selectedSize: i.selectedSize,
+              unitPrice: i.unitPrice,
+              quantity: i.quantity,
+              itemTotal: i.itemTotal,
+            ),
+          )
           .toList(),
       subtotal: r.subtotal,
       deliveryFee: r.deliveryFee,

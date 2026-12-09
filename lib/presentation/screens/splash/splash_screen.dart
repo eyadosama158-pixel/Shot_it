@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shot_it/core/constants/app_colors.dart';
+import 'package:shot_it/core/theme/app_palette.dart';
 import 'package:shot_it/core/constants/app_dimensions.dart';
 import 'package:shot_it/presentation/widgets/five_layer_waves_widget.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -43,7 +43,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       body: SafeArea(
         top: true,
         bottom: false,
@@ -73,7 +73,7 @@ class _SplashScreenState extends State<SplashScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Loading Spinner matching Stitch: w-6 h-6 border-2 border-outline-variant border-t-primary animate-spin
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(bottom: AppDimensions.gutterLg),
                   child: SizedBox(
                     width: 24,
@@ -81,9 +81,9 @@ class _SplashScreenState extends State<SplashScreen> {
                     child: CircularProgressIndicator(
                       strokeWidth: 2.2,
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        AppColors.primary,
+                        context.colors.primary,
                       ),
-                      backgroundColor: AppColors.outlineVariant,
+                      backgroundColor: context.colors.outlineVariant,
                     ),
                   ),
                 ),

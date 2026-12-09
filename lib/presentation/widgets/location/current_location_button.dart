@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../logic/cubits/location/location_cubit.dart';
 
@@ -21,7 +21,7 @@ class CurrentLocationButton extends StatelessWidget {
         SnackBar(
           content: Text(message),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: AppColors.deepNavy,
+          backgroundColor: context.colors.deepNavy,
         ),
       );
     }
@@ -38,8 +38,8 @@ class CurrentLocationButton extends StatelessWidget {
         return Container(
           width: 52,
           height: 52,
-          decoration: const BoxDecoration(
-            color: AppColors.pureWhite,
+          decoration: BoxDecoration(
+            color: context.colors.pureWhite,
             shape: BoxShape.circle,
             boxShadow: AppDimensions.elevatedCardShadow,
           ),
@@ -52,17 +52,17 @@ class CurrentLocationButton extends StatelessWidget {
               onTap: isLocating ? null : () => _handleTap(context),
               child: Center(
                 child: isLocating
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 20,
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.4,
-                          color: AppColors.primary,
+                          color: context.colors.primary,
                         ),
                       )
-                    : const Icon(
+                    : Icon(
                         Icons.my_location_rounded,
-                        color: AppColors.primary,
+                        color: context.colors.primary,
                         size: 24,
                       ),
               ),

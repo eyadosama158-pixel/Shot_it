@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../widgets/running_shoe_monogram.dart';
@@ -12,7 +12,7 @@ class OnboardingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -37,7 +37,7 @@ class OnboardingScreen extends StatelessWidget {
                             const TextSpan(text: 'Shot '),
                             TextSpan(
                               text: 'it',
-                              style: TextStyle(color: AppColors.primary),
+                              style: TextStyle(color: context.colors.primary),
                             ),
                           ],
                         ),
@@ -49,7 +49,7 @@ class OnboardingScreen extends StatelessWidget {
                     child: Text(
                       'Skip',
                       style: AppTypography.labelLg.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: context.colors.onSurfaceVariant,
                       ),
                     ),
                   ),
@@ -63,7 +63,7 @@ class OnboardingScreen extends StatelessWidget {
                     aspectRatio: 1.0,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
+                        color: context.colors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(
                           AppDimensions.radiusXl,
                         ),
@@ -78,8 +78,8 @@ class OnboardingScreen extends StatelessWidget {
                             child: Container(
                               width: 176,
                               height: 176,
-                              decoration: const BoxDecoration(
-                                color: AppColors.secondaryContainer,
+                              decoration: BoxDecoration(
+                                color: context.colors.secondaryContainer,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -90,8 +90,8 @@ class OnboardingScreen extends StatelessWidget {
                             child: Container(
                               width: 80,
                               height: 80,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primaryContainer,
+                              decoration: BoxDecoration(
+                                color: context.colors.primaryContainer,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -101,14 +101,14 @@ class OnboardingScreen extends StatelessWidget {
                             width: 120,
                             height: 120,
                             decoration: BoxDecoration(
-                              color: AppColors.surface,
+                              color: context.colors.surface,
                               shape: BoxShape.circle,
                               boxShadow: AppDimensions.elevatedCardShadow,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.directions_run_rounded,
                               size: 64,
-                              color: AppColors.primary,
+                              color: context.colors.primary,
                             ),
                           ),
                         ],
@@ -126,7 +126,7 @@ class OnboardingScreen extends StatelessWidget {
                     'Discover authentic performance runners, court classics, and limited releases tailored to your stride.',
                     textAlign: TextAlign.center,
                     style: AppTypography.bodyLg.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: context.colors.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: AppDimensions.gutterXl),
@@ -138,7 +138,7 @@ class OnboardingScreen extends StatelessWidget {
                         width: 28,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: AppColors.primary,
+                          color: context.colors.primary,
                           borderRadius: BorderRadius.circular(
                             AppDimensions.radiusFull,
                           ),
@@ -148,8 +148,8 @@ class OnboardingScreen extends StatelessWidget {
                       Container(
                         width: 8,
                         height: 8,
-                        decoration: const BoxDecoration(
-                          color: AppColors.outlineVariant,
+                        decoration: BoxDecoration(
+                          color: context.colors.outlineVariant,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -157,8 +157,8 @@ class OnboardingScreen extends StatelessWidget {
                       Container(
                         width: 8,
                         height: 8,
-                        decoration: const BoxDecoration(
-                          color: AppColors.outlineVariant,
+                        decoration: BoxDecoration(
+                          color: context.colors.outlineVariant,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -175,8 +175,8 @@ class OnboardingScreen extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: () => context.go('/home'),
                       style: OutlinedButton.styleFrom(
-                        backgroundColor: AppColors.surfaceContainerLow,
-                        side: const BorderSide(color: AppColors.outlineVariant),
+                        backgroundColor: context.colors.surfaceContainerLow,
+                        side: BorderSide(color: context.colors.outlineVariant),
                         padding: const EdgeInsets.symmetric(
                           vertical: AppDimensions.gutterMd,
                         ),
@@ -189,7 +189,7 @@ class OnboardingScreen extends StatelessWidget {
                       child: Text(
                         'Explore',
                         style: AppTypography.labelLg.copyWith(
-                          color: AppColors.onSurface,
+                          color: context.colors.onSurface,
                         ),
                       ),
                     ),
@@ -200,7 +200,7 @@ class OnboardingScreen extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () => context.go('/login'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: context.colors.primary,
                         padding: const EdgeInsets.symmetric(
                           vertical: AppDimensions.gutterMd,
                         ),
@@ -218,14 +218,14 @@ class OnboardingScreen extends StatelessWidget {
                           Text(
                             'Get Started',
                             style: AppTypography.labelLg.copyWith(
-                              color: AppColors.onPrimary,
+                              color: context.colors.onPrimary,
                             ),
                           ),
                           const SizedBox(width: AppDimensions.gutterSm),
-                          const Icon(
+                          Icon(
                             Icons.arrow_forward_rounded,
                             size: 18,
-                            color: AppColors.onPrimary,
+                            color: context.colors.onPrimary,
                           ),
                         ],
                       ),

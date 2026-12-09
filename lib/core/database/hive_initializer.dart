@@ -1,4 +1,4 @@
-﻿import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 import 'hive_models/hive_cart_item.dart';
 import 'hive_models/hive_order_item.dart';
@@ -26,10 +26,7 @@ class HiveInitializer {
       HiveSampleItemAdapter(),
       HiveTypeIds.sampleItem,
     );
-    _registerAdapter<HiveCartItem>(
-      HiveCartItemAdapter(),
-      HiveTypeIds.cartItem,
-    );
+    _registerAdapter<HiveCartItem>(HiveCartItemAdapter(), HiveTypeIds.cartItem);
     _registerAdapter<HiveOrderItem>(
       HiveOrderItemAdapter(),
       HiveTypeIds.orderItem,
@@ -40,10 +37,7 @@ class HiveInitializer {
     );
   }
 
-  static void _registerAdapter<T>(
-    TypeAdapter<T> adapter,
-    int typeId,
-  ) {
+  static void _registerAdapter<T>(TypeAdapter<T> adapter, int typeId) {
     if (!Hive.isAdapterRegistered(typeId)) {
       Hive.registerAdapter<T>(adapter);
     }

@@ -1,9 +1,9 @@
-﻿import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../data/models/delivery_address_model.dart';
@@ -48,11 +48,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final currentUser = FirebaseAuth.instance.currentUser;
     if (currentUser == null) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No authenticated user found.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No authenticated user found.')),
+      );
       return;
     }
 
-    final controller = TextEditingController(text: currentUser.displayName ?? '');
+    final controller = TextEditingController(
+      text: currentUser.displayName ?? '',
+    );
     bool isSaving = false;
 
     await showDialog<void>(
@@ -75,7 +79,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               actions: [
                 TextButton(
-                  onPressed: isSaving ? null : () => Navigator.of(dialogContext).pop(),
+                  onPressed: isSaving
+                      ? null
+                      : () => Navigator.of(dialogContext).pop(),
                   child: const Text('Cancel'),
                 ),
                 ElevatedButton(
@@ -84,30 +90,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       : () async {
                           final newName = controller.text.trim();
                           if (newName.isEmpty) {
-                            ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('Name cannot be empty.')));
+                            ScaffoldMessenger.of(this.context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Name cannot be empty.'),
+                              ),
+                            );
                             return;
                           }
                           setDialogState(() => isSaving = true);
                           try {
-                            final customerCubit = this.context.read<CustomerCubit>();
+                            final customerCubit = this.context
+                                .read<CustomerCubit>();
                             await currentUser.updateDisplayName(newName);
                             await currentUser.reload();
                             if (!mounted) return;
-                            setState(() => _user = FirebaseAuth.instance.currentUser);
+                            setState(
+                              () => _user = FirebaseAuth.instance.currentUser,
+                            );
                             // keep Firestore profile in sync too
-                            await customerCubit.syncIdentity(fullName: newName, email: currentUser.email);
+                            await customerCubit.syncIdentity(
+                              fullName: newName,
+                              email: currentUser.email,
+                            );
                             if (!mounted) return;
-                            if (dialogContext.mounted) Navigator.of(dialogContext).pop();
-                            ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('Profile name updated.')));
+                            if (dialogContext.mounted)
+                              Navigator.of(dialogContext).pop();
+                            ScaffoldMessenger.of(this.context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Profile name updated.'),
+                              ),
+                            );
                           } catch (e) {
                             setDialogState(() => isSaving = false);
                             if (!mounted) return;
-                            ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('Failed to update name.')));
+                            ScaffoldMessenger.of(this.context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Failed to update name.'),
+                              ),
+                            );
                           }
                         },
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.onPrimary),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: context.colors.primary,
+                    foregroundColor: context.colors.onPrimary,
+                  ),
                   child: isSaving
-                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(AppColors.onPrimary)))
+                      ? SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              context.colors.onPrimary,
+                            ),
+                          ),
+                        )
                       : const Text('Save'),
                 ),
               ],
@@ -128,11 +165,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(labelText: 'Phone Number', border: OutlineInputBorder()),
+          decoration: const InputDecoration(
+            labelText: 'Phone Number',
+            border: OutlineInputBorder(),
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          ElevatedButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Save')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
@@ -140,19 +186,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (value == null || !mounted) return;
     final ok = await context.read<CustomerCubit>().savePhoneNumber(value);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'Phone number saved.' : 'Failed to save phone number.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok ? 'Phone number saved.' : 'Failed to save phone number.',
+        ),
+      ),
+    );
   }
 
   Future<void> _editLocation(DeliveryAddressModel? current) async {
-    final result = await context.push<DeliveryAddressModel>('/location-picker', extra: current);
+    final result = await context.push<DeliveryAddressModel>(
+      '/location-picker',
+      extra: current,
+    );
     if (!mounted || result == null) return;
     final ok = await context.read<CustomerCubit>().saveDeliveryAddress(result);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'Delivery address saved.' : 'Failed to save delivery address.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok ? 'Delivery address saved.' : 'Failed to save delivery address.',
+        ),
+      ),
+    );
   }
 
   Widget _buildDefaultAvatarIcon() {
-    return const Center(child: Icon(Icons.person_rounded, size: 48, color: AppColors.primary));
+    return Center(
+      child: Icon(
+        Icons.person_rounded,
+        size: 48,
+        color: context.colors.primary,
+      ),
+    );
   }
 
   @override
@@ -164,18 +231,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (state is AuthUnauthenticated) {
           context.go('/login');
         } else if (state is AuthError) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(state.message)));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       child: Scaffold(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.colors.surface,
         appBar: AppBar(
-          backgroundColor: AppColors.surface,
+          backgroundColor: context.colors.surface,
           elevation: 0,
           title: Text('Customer Profile', style: AppTypography.headlineSm),
           centerTitle: true,
           actions: [
-            IconButton(icon: const Icon(Icons.settings_outlined, color: AppColors.onSurface), onPressed: () {}),
+            IconButton(
+              icon: Icon(
+                Icons.settings_outlined,
+                color: context.colors.onSurface,
+              ),
+              onPressed: () {},
+            ),
           ],
         ),
         body: SafeArea(
@@ -193,7 +267,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               final phone = profile?.phoneNumber?.trim();
 
               return SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: AppDimensions.pageMargin, vertical: AppDimensions.gutterMd),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.pageMargin,
+                  vertical: AppDimensions.gutterMd,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -206,15 +283,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 width: 88,
                                 height: 88,
                                 decoration: BoxDecoration(
-                                  color: AppColors.surfaceContainerLow,
+                                  color: context.colors.surfaceContainerLow,
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: AppColors.primary, width: 2),
+                                  border: Border.all(
+                                    color: context.colors.primary,
+                                    width: 2,
+                                  ),
                                 ),
                                 child: (photoUrl != null && photoUrl.isNotEmpty)
                                     ? ClipOval(
                                         child: Image.network(
-                                          photoUrl, width: 88, height: 88, fit: BoxFit.cover,
-                                          errorBuilder: (_, _, _) => _buildDefaultAvatarIcon(),
+                                          photoUrl,
+                                          width: 88,
+                                          height: 88,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) =>
+                                              _buildDefaultAvatarIcon(),
                                         ),
                                       )
                                     : _buildDefaultAvatarIcon(),
@@ -227,21 +311,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   child: Container(
                                     width: 28,
                                     height: 28,
-                                    decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                                    child: const Icon(Icons.edit_rounded, size: 16, color: AppColors.onPrimary),
+                                    decoration: BoxDecoration(
+                                      color: context.colors.primary,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.edit_rounded,
+                                      size: 16,
+                                      color: context.colors.onPrimary,
+                                    ),
                                   ),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: AppDimensions.gutterMd),
-                          Text(_displayName(profile), style: AppTypography.headlineSm),
+                          Text(
+                            _displayName(profile),
+                            style: AppTypography.headlineSm,
+                          ),
                           const SizedBox(height: 2),
-                          Text(_email(profile), style: AppTypography.bodySm.copyWith(color: AppColors.onSurfaceVariant)),
+                          Text(
+                            _email(profile),
+                            style: AppTypography.bodySm.copyWith(
+                              color: context.colors.onSurfaceVariant,
+                            ),
+                          ),
                           if (customerState.status == CustomerStatus.loading)
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
-                              child: Text('Loading profile...', style: AppTypography.bodySm.copyWith(color: AppColors.onSurfaceVariant)),
+                              child: Text(
+                                'Loading profile...',
+                                style: AppTypography.bodySm.copyWith(
+                                  color: context.colors.onSurfaceVariant,
+                                ),
+                              ),
                             ),
                         ],
                       ),
@@ -253,17 +357,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _infoCard([
                       _infoRow('Full Name', _displayName(profile)),
                       _infoRow('Email', _email(profile)),
-                      _infoRow('Phone Number', (phone == null || phone.isEmpty) ? 'Not set' : phone,
-                          trailing: TextButton(onPressed: () => _editPhone(phone), child: const Text('Edit'))),
+                      _infoRow(
+                        'Phone Number',
+                        (phone == null || phone.isEmpty) ? 'Not set' : phone,
+                        trailing: TextButton(
+                          onPressed: () => _editPhone(phone),
+                          child: const Text('Edit'),
+                        ),
+                      ),
                     ]),
 
                     const SizedBox(height: AppDimensions.gutterLg),
                     Text('Delivery Information', style: AppTypography.titleLg),
                     const SizedBox(height: AppDimensions.gutterSm),
                     _infoCard([
-                      _infoRow('Full Address', address?.fullAddress.isNotEmpty == true ? address!.fullAddress : 'Not set'),
-                      _infoRow('City', (address?.city?.trim().isNotEmpty == true) ? address!.city! : 'Not set'),
-                      _infoRow('Area', (address?.area?.trim().isNotEmpty == true) ? address!.area! : 'Not set'),
+                      _infoRow(
+                        'Full Address',
+                        address?.fullAddress.isNotEmpty == true
+                            ? address!.fullAddress
+                            : 'Not set',
+                      ),
+                      _infoRow(
+                        'City',
+                        (address?.city?.trim().isNotEmpty == true)
+                            ? address!.city!
+                            : 'Not set',
+                      ),
+                      _infoRow(
+                        'Area',
+                        (address?.area?.trim().isNotEmpty == true)
+                            ? address!.area!
+                            : 'Not set',
+                      ),
                       _infoRow('Building / Apt', _buildingApt(address)),
                     ]),
                     const SizedBox(height: AppDimensions.gutterSm),
@@ -271,18 +396,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       alignment: Alignment.centerRight,
                       child: OutlinedButton.icon(
                         onPressed: () => _editLocation(address),
-                        icon: const Icon(Icons.edit_location_alt_outlined, size: 18),
-                        label: Text(address == null ? 'Add location' : 'Edit location'),
+                        icon: const Icon(
+                          Icons.edit_location_alt_outlined,
+                          size: 18,
+                        ),
+                        label: Text(
+                          address == null ? 'Add location' : 'Edit location',
+                        ),
                       ),
                     ),
 
                     if (customerState.message != null) ...[
                       const SizedBox(height: AppDimensions.gutterSm),
-                      Text(customerState.message ?? '', style: AppTypography.bodySm.copyWith(color: AppColors.error)),
+                      Text(
+                        customerState.message ?? '',
+                        style: AppTypography.bodySm.copyWith(
+                          color: context.colors.error,
+                        ),
+                      ),
                     ],
 
                     const SizedBox(height: AppDimensions.section),
                     _buildMenuItem(
+                      context,
                       icon: Icons.receipt_long_rounded,
                       title: 'Order History',
                       subtitle: 'Track past orders and delivery status',
@@ -290,10 +426,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: AppDimensions.gutterSm),
                     _buildMenuItem(
+                      context,
                       icon: Icons.logout_rounded,
                       title: 'Sign Out',
                       subtitle: 'Log out from this device',
-                      iconColor: AppColors.error,
+                      iconColor: context.colors.error,
                       onTap: () => context.read<AuthCubit>().logout(),
                     ),
                   ],
@@ -320,9 +457,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimensions.gutterMd),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: context.colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: context.colors.outlineVariant.withValues(alpha: 0.5),
+        ),
       ),
       child: Column(children: children),
     );
@@ -334,7 +473,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 110, child: Text(label, style: AppTypography.labelMd.copyWith(color: AppColors.onSurfaceVariant))),
+          SizedBox(
+            width: 110,
+            child: Text(
+              label,
+              style: AppTypography.labelMd.copyWith(
+                color: context.colors.onSurfaceVariant,
+              ),
+            ),
+          ),
           Expanded(child: Text(value, style: AppTypography.bodyMd)),
           ?trailing,
         ],
@@ -342,29 +489,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  static Widget _buildMenuItem({
+  Widget _buildMenuItem(
+    BuildContext context, {
     required IconData icon,
     required String title,
     required String subtitle,
     required VoidCallback onTap,
-    Color iconColor = AppColors.primary,
+    Color? iconColor,
   }) {
+    final resolvedIconColor = iconColor ?? context.colors.primary;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(AppDimensions.gutterMd),
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLow,
+          color: context.colors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-          border: Border.all(color: AppColors.outlineVariant.withValues(alpha: 0.5)),
+          border: Border.all(
+            color: context.colors.outlineVariant.withValues(alpha: 0.5),
+          ),
         ),
         child: Row(
           children: [
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: iconColor.withValues(alpha: 0.1), shape: BoxShape.circle),
-              child: Icon(icon, color: iconColor, size: 20),
+              decoration: BoxDecoration(
+                color: resolvedIconColor.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: resolvedIconColor, size: 20),
             ),
             const SizedBox(width: AppDimensions.gutterMd),
             Expanded(
@@ -372,11 +526,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: AppTypography.titleMd),
-                  Text(subtitle, style: AppTypography.bodySm.copyWith(color: AppColors.onSurfaceVariant)),
+                  Text(
+                    subtitle,
+                    style: AppTypography.bodySm.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
+                  ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded, size: 16, color: AppColors.outline),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 16,
+              color: context.colors.outline,
+            ),
           ],
         ),
       ),
@@ -389,6 +552,10 @@ class CustomerProfileView {
   final String email;
   final String? phoneNumber;
   final DeliveryAddressModel? deliveryAddress;
-  const CustomerProfileView({required this.fullName, required this.email, this.phoneNumber, this.deliveryAddress});
+  const CustomerProfileView({
+    required this.fullName,
+    required this.email,
+    this.phoneNumber,
+    this.deliveryAddress,
+  });
 }
-

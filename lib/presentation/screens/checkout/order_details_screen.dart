@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../data/models/order_record_model.dart';
@@ -44,7 +44,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
-            backgroundColor: AppColors.surface,
+            backgroundColor: context.colors.surface,
             appBar: _appBar(context),
             body: const Center(child: CircularProgressIndicator()),
           );
@@ -52,7 +52,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         final order = snapshot.data;
         if (order == null) {
           return Scaffold(
-            backgroundColor: AppColors.surface,
+            backgroundColor: context.colors.surface,
             appBar: _appBar(context),
             body: SafeArea(
               child: Center(
@@ -61,10 +61,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.receipt_long_outlined,
                         size: 40,
-                        color: AppColors.outline,
+                        color: context.colors.outline,
                       ),
                       const SizedBox(height: AppDimensions.gutterMd),
                       Text('Order not found', style: AppTypography.headlineSm),
@@ -72,7 +72,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                       Text(
                         'This order could not be loaded.',
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: context.colors.onSurfaceVariant,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -90,10 +90,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
   PreferredSizeWidget _appBar(BuildContext context) {
     return AppBar(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       elevation: 0,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back_rounded, color: AppColors.onSurface),
+        icon: Icon(Icons.arrow_back_rounded, color: context.colors.onSurface),
         onPressed: () {
           if (context.canPop()) {
             context.pop();
@@ -111,7 +111,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     final address = order.deliveryAddress;
     final pending = order.syncStatus != 'synced';
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       appBar: _appBar(context),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -126,10 +126,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppDimensions.gutterLg),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryContainer.withValues(alpha: 0.5),
+                  color: context.colors.primaryContainer.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                   border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.2),
+                    color: context.colors.primary.withValues(alpha: 0.2),
                   ),
                 ),
                 child: Column(
@@ -150,7 +150,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                             vertical: AppDimensions.gutterXs,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.primary,
+                            color: context.colors.primary,
                             borderRadius: BorderRadius.circular(
                               AppDimensions.radiusFull,
                             ),
@@ -158,7 +158,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                           child: Text(
                             order.status,
                             style: AppTypography.labelSm.copyWith(
-                              color: AppColors.onPrimary,
+                              color: context.colors.onPrimary,
                             ),
                           ),
                         ),
@@ -168,7 +168,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                     Text(
                       _formatDate(order.createdAt),
                       style: AppTypography.bodySm.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: context.colors.onSurfaceVariant,
                       ),
                     ),
                     if (pending) ...[
@@ -176,7 +176,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                       Text(
                         'Cloud sync pending',
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.error,
+                          color: context.colors.error,
                         ),
                       ),
                     ],
@@ -211,7 +211,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                   'Unit: \$${item.unitPrice.toStringAsFixed(2)}',
                                 ].join(' • '),
                                 style: AppTypography.bodySm.copyWith(
-                                  color: AppColors.onSurfaceVariant,
+                                  color: context.colors.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -220,7 +220,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                         Text(
                           '\$${item.itemTotal.toStringAsFixed(2)}',
                           style: AppTypography.titleMd.copyWith(
-                            color: AppColors.primary,
+                            color: context.colors.primary,
                           ),
                         ),
                       ],
@@ -233,7 +233,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                   child: Text(
                     'No item details available for this order.',
                     style: AppTypography.bodySm.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: context.colors.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -245,10 +245,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_rounded,
                       size: 20,
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                     ),
                     const SizedBox(width: AppDimensions.gutterSm),
                     Expanded(
@@ -267,7 +267,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                               child: Text(
                                 address!.unitDetailsLine,
                                 style: AppTypography.bodySm.copyWith(
-                                  color: AppColors.onSurfaceVariant,
+                                  color: context.colors.onSurfaceVariant,
                                 ),
                               ),
                             ),
@@ -279,7 +279,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                               child: Text(
                                 address!.deliveryInstructions!,
                                 style: AppTypography.bodySm.copyWith(
-                                  color: AppColors.onSurfaceVariant,
+                                  color: context.colors.onSurfaceVariant,
                                 ),
                               ),
                             ),
@@ -289,7 +289,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                               child: Text(
                                 order.phoneNumber,
                                 style: AppTypography.bodySm.copyWith(
-                                  color: AppColors.onSurfaceVariant,
+                                  color: context.colors.onSurfaceVariant,
                                 ),
                               ),
                             ),
@@ -309,7 +309,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                     _row('Subtotal', order.subtotal),
                     const SizedBox(height: AppDimensions.gutterXs),
                     _row('Delivery', order.deliveryFee),
-                    const Divider(color: AppColors.outlineVariant),
+                    Divider(color: context.colors.outlineVariant),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -317,7 +317,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                         Text(
                           '\$${order.totalAmount.toStringAsFixed(2)}',
                           style: AppTypography.headlineMd.copyWith(
-                            color: AppColors.primary,
+                            color: context.colors.primary,
                           ),
                         ),
                       ],
@@ -331,7 +331,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 child: ElevatedButton(
                   onPressed: () => context.go('/home'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: context.colors.primary,
                     padding: const EdgeInsets.symmetric(
                       vertical: AppDimensions.gutterMd,
                     ),
@@ -345,7 +345,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                   child: Text(
                     'Continue Shopping',
                     style: AppTypography.labelLg.copyWith(
-                      color: AppColors.onPrimary,
+                      color: context.colors.onPrimary,
                     ),
                   ),
                 ),
@@ -372,10 +372,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimensions.gutterMd),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: context.colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
         border: Border.all(
-          color: AppColors.outlineVariant.withValues(alpha: 0.5),
+          color: context.colors.outlineVariant.withValues(alpha: 0.5),
         ),
       ),
       child: child,

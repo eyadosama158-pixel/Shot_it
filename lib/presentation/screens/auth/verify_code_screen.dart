@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_typography.dart';
 
 class VerifyCodeScreen extends StatefulWidget {
@@ -103,7 +103,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -123,9 +123,9 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                   color: Color(0xFFE3F2FD),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.mark_email_read_rounded,
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                   size: 30,
                 ),
               ),
@@ -154,8 +154,8 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                     onTap: _isResending ? null : _resendVerificationEmail,
                     child: Text(
                       _isResending ? 'Sending...' : 'Resend Link',
-                      style: const TextStyle(
-                        color: AppColors.primary,
+                      style: TextStyle(
+                        color: context.colors.primary,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -168,21 +168,21 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                 child: ElevatedButton(
                   onPressed: _isChecking ? null : _checkVerificationStatus,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.onPrimary,
+                    backgroundColor: context.colors.primary,
+                    foregroundColor: context.colors.onPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),
                     ),
                   ),
                   child: _isChecking
-                      ? const SizedBox(
+                      ? SizedBox(
                           height: 20,
                           width: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.onPrimary,
+                              context.colors.onPrimary,
                             ),
                           ),
                         )
@@ -192,10 +192,10 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => context.go('/login'),
-                child: const Text(
+                child: Text(
                   'Back to Login',
                   style: TextStyle(
-                    color: AppColors.primary,
+                    color: context.colors.primary,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../logic/cubits/location/location_cubit.dart';
@@ -26,12 +26,12 @@ class SelectedAddressPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.pureWhite,
-        borderRadius: BorderRadius.vertical(
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: const BorderRadius.vertical(
           top: Radius.circular(AppDimensions.radiusXl),
         ),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(6, 29, 99, 0.12),
             offset: Offset(0, -8),
@@ -43,7 +43,7 @@ class SelectedAddressPanel extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          _buildHandle(),
+          _buildHandle(context),
           Expanded(
             child: BlocBuilder<LocationCubit, LocationState>(
               buildWhen: (previous, current) =>
@@ -67,7 +67,7 @@ class SelectedAddressPanel extends StatelessWidget {
     );
   }
 
-  Widget _buildHandle() {
+  Widget _buildHandle(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(
         top: AppDimensions.gutterMd,
@@ -77,7 +77,7 @@ class SelectedAddressPanel extends StatelessWidget {
         width: 44,
         height: 5,
         decoration: BoxDecoration(
-          color: AppColors.outlineVariant,
+          color: context.colors.outlineVariant,
           borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
         ),
       ),
@@ -94,15 +94,15 @@ class SelectedAddressPanel extends StatelessWidget {
         AppDimensions.gutterLg,
       ),
       children: [
-        _buildHeader(),
+        _buildHeader(context),
         const SizedBox(height: AppDimensions.gutterMd),
         _buildAddressCard(context, state),
         if (state.city != null || state.area != null) ...[
           const SizedBox(height: AppDimensions.gutterMd),
-          _buildAreaChips(state),
+          _buildAreaChips(context, state),
         ],
         const SizedBox(height: AppDimensions.gutterLg),
-        const Divider(color: AppColors.outlineVariant),
+        Divider(color: context.colors.outlineVariant),
         const SizedBox(height: AppDimensions.gutterLg),
         Row(
           children: [
@@ -111,7 +111,7 @@ class SelectedAddressPanel extends StatelessWidget {
             Text(
               '(optional)',
               style: AppTypography.bodySm.copyWith(
-                color: AppColors.onSurfaceVariant,
+                color: context.colors.onSurfaceVariant,
               ),
             ),
           ],
@@ -122,19 +122,19 @@ class SelectedAddressPanel extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
         Container(
           padding: const EdgeInsets.all(8),
-          decoration: const BoxDecoration(
-            color: AppColors.primaryContainer,
+          decoration: BoxDecoration(
+            color: context.colors.primaryContainer,
             shape: BoxShape.circle,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.location_on_rounded,
             size: 20,
-            color: AppColors.primary,
+            color: context.colors.primary,
           ),
         ),
         const SizedBox(width: AppDimensions.gutterMd),
@@ -146,7 +146,7 @@ class SelectedAddressPanel extends StatelessWidget {
               Text(
                 'Drag the map to fine-tune the pin',
                 style: AppTypography.bodySm.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: context.colors.onSurfaceVariant,
                 ),
               ),
             ],
@@ -161,14 +161,14 @@ class SelectedAddressPanel extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimensions.gutterMd),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: context.colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppDimensions.radiusDefault),
-        border: Border.all(color: AppColors.outlineVariant),
+        border: Border.all(color: context.colors.outlineVariant),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.place_outlined, size: 20, color: AppColors.primary),
+          Icon(Icons.place_outlined, size: 20, color: context.colors.primary),
           const SizedBox(width: AppDimensions.gutterSm),
           Expanded(child: _buildAddressContent(context, state)),
         ],
@@ -179,12 +179,13 @@ class SelectedAddressPanel extends StatelessWidget {
   Widget _buildAddressContent(BuildContext context, LocationState state) {
     if (state.isReverseGeocoding && !state.hasResolvedAddress) {
       return _statusRow(
-        const SizedBox(
+        context,
+        SizedBox(
           width: 16,
           height: 16,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            color: AppColors.primary,
+            color: context.colors.primary,
           ),
         ),
         'Finding the address for this location…',
@@ -203,7 +204,7 @@ class SelectedAddressPanel extends StatelessWidget {
           Text(
             state.reverseGeocodeError!,
             style: AppTypography.bodySm.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: context.colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: AppDimensions.gutterXs),
@@ -217,7 +218,9 @@ class SelectedAddressPanel extends StatelessWidget {
             ),
             child: Text(
               'Retry address lookup',
-              style: AppTypography.labelMd.copyWith(color: AppColors.primary),
+              style: AppTypography.labelMd.copyWith(
+                color: context.colors.primary,
+              ),
             ),
           ),
         ],
@@ -231,12 +234,13 @@ class SelectedAddressPanel extends StatelessWidget {
         if (state.isReverseGeocoding) ...[
           const SizedBox(height: AppDimensions.gutterXs),
           _statusRow(
-            const SizedBox(
+            context,
+            SizedBox(
               width: 13,
               height: 13,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.primary,
+                color: context.colors.primary,
               ),
             ),
             'Updating address…',
@@ -246,7 +250,7 @@ class SelectedAddressPanel extends StatelessWidget {
     );
   }
 
-  Widget _statusRow(Widget leading, String message) {
+  Widget _statusRow(BuildContext context, Widget leading, String message) {
     return Row(
       children: [
         leading,
@@ -255,7 +259,7 @@ class SelectedAddressPanel extends StatelessWidget {
           child: Text(
             message,
             style: AppTypography.bodySm.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: context.colors.onSurfaceVariant,
             ),
           ),
         ),
@@ -263,13 +267,15 @@ class SelectedAddressPanel extends StatelessWidget {
     );
   }
 
-  Widget _buildAreaChips(LocationState state) {
+  Widget _buildAreaChips(BuildContext context, LocationState state) {
     final chips = <Widget>[];
     if (state.area != null && state.area!.trim().isNotEmpty) {
-      chips.add(_chip(Icons.map_outlined, state.area!.trim()));
+      chips.add(_chip(context, Icons.map_outlined, state.area!.trim()));
     }
     if (state.city != null && state.city!.trim().isNotEmpty) {
-      chips.add(_chip(Icons.location_city_outlined, state.city!.trim()));
+      chips.add(
+        _chip(context, Icons.location_city_outlined, state.city!.trim()),
+      );
     }
 
     return Wrap(
@@ -279,25 +285,25 @@ class SelectedAddressPanel extends StatelessWidget {
     );
   }
 
-  Widget _chip(IconData icon, String label) {
+  Widget _chip(BuildContext context, IconData icon, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.gutterMd,
         vertical: 6,
       ),
       decoration: BoxDecoration(
-        color: AppColors.secondaryContainer,
+        color: context.colors.secondaryContainer,
         borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: AppColors.onSecondaryContainer),
+          Icon(icon, size: 14, color: context.colors.onSecondaryContainer),
           const SizedBox(width: 6),
           Text(
             label,
             style: AppTypography.labelSm.copyWith(
-              color: AppColors.onSecondaryContainer,
+              color: context.colors.onSecondaryContainer,
             ),
           ),
         ],
@@ -325,7 +331,7 @@ class SelectedAddressPanel extends StatelessWidget {
                 child: Text(
                   'Move the map or search to pick a delivery location.',
                   style: AppTypography.bodySm.copyWith(
-                    color: AppColors.onSurfaceVariant,
+                    color: context.colors.onSurfaceVariant,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -335,10 +341,10 @@ class SelectedAddressPanel extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: enabled ? () => _confirm(context) : null,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.onPrimary,
-                  disabledBackgroundColor: AppColors.outlineVariant,
-                  disabledForegroundColor: AppColors.onSurfaceVariant,
+                  backgroundColor: context.colors.primary,
+                  foregroundColor: context.colors.onPrimary,
+                  disabledBackgroundColor: context.colors.outlineVariant,
+                  disabledForegroundColor: context.colors.onSurfaceVariant,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(
                     vertical: AppDimensions.gutterMd,
@@ -358,8 +364,8 @@ class SelectedAddressPanel extends StatelessWidget {
                       'Confirm Location',
                       style: AppTypography.labelLg.copyWith(
                         color: enabled
-                            ? AppColors.onPrimary
-                            : AppColors.onSurfaceVariant,
+                            ? context.colors.onPrimary
+                            : context.colors.onSurfaceVariant,
                       ),
                     ),
                   ],

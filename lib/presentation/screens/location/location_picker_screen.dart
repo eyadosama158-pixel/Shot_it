@@ -4,7 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../logic/cubits/location/location_cubit.dart';
@@ -116,7 +116,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen>
           'Some map tiles could not load. Check your internet connection.',
         ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.deepNavy,
+        backgroundColor: context.colors.deepNavy,
       ),
     );
   }
@@ -127,7 +127,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen>
     final initialCenter = cubit.state.selectedCoordinates;
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -186,7 +186,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen>
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      color: AppColors.surface,
+      color: context.colors.surface,
       padding: const EdgeInsets.fromLTRB(
         AppDimensions.gutterSm,
         AppDimensions.gutterSm,
@@ -212,7 +212,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen>
                 Text(
                   'Choose where you want your order delivered',
                   style: AppTypography.bodySm.copyWith(
-                    color: AppColors.onSurfaceVariant,
+                    color: context.colors.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -249,9 +249,9 @@ class _CircleIconButton extends StatelessWidget {
       width: 42,
       height: 42,
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: context.colors.surfaceContainerLow,
         shape: BoxShape.circle,
-        border: Border.all(color: AppColors.outlineVariant),
+        border: Border.all(color: context.colors.outlineVariant),
       ),
       child: Material(
         color: Colors.transparent,
@@ -260,7 +260,7 @@ class _CircleIconButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
-          child: Icon(icon, size: 20, color: AppColors.onSurface),
+          child: Icon(icon, size: 20, color: context.colors.onSurface),
         ),
       ),
     );

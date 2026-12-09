@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../logic/cubits/cart/cart_cubit.dart';
@@ -16,14 +16,14 @@ class ShoppingCartScreen extends StatelessWidget {
     return BlocBuilder<CartCubit, CartState>(
       builder: (context, cart) {
         return Scaffold(
-          backgroundColor: AppColors.surface,
+          backgroundColor: context.colors.surface,
           appBar: AppBar(
-            backgroundColor: AppColors.surface,
+            backgroundColor: context.colors.surface,
             elevation: 0,
             leading: IconButton(
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_rounded,
-                color: AppColors.onSurface,
+                color: context.colors.onSurface,
               ),
               onPressed: () {
                 if (context.canPop()) {
@@ -57,14 +57,13 @@ class ShoppingCartScreen extends StatelessWidget {
                                 AppDimensions.gutterMd,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.surfaceContainerLow,
+                                color: context.colors.surfaceContainerLow,
                                 borderRadius: BorderRadius.circular(
                                   AppDimensions.radiusMd,
                                 ),
                                 border: Border.all(
-                                  color: AppColors.outlineVariant.withValues(
-                                    alpha: 0.6,
-                                  ),
+                                  color: context.colors.outlineVariant
+                                      .withValues(alpha: 0.6),
                                 ),
                               ),
                               child: Row(
@@ -86,7 +85,7 @@ class ShoppingCartScreen extends StatelessWidget {
                                         Text(
                                           item.product.brand,
                                           style: AppTypography.labelSm.copyWith(
-                                            color: AppColors.primary,
+                                            color: context.colors.primary,
                                           ),
                                         ),
                                         const SizedBox(height: 2),
@@ -100,14 +99,15 @@ class ShoppingCartScreen extends StatelessWidget {
                                         Text(
                                           'Size: US ${item.size}',
                                           style: AppTypography.bodySm.copyWith(
-                                            color: AppColors.onSurfaceVariant,
+                                            color:
+                                                context.colors.onSurfaceVariant,
                                           ),
                                         ),
                                         const SizedBox(height: 4),
                                         Text(
                                           '\$${item.subtotal.toStringAsFixed(2)}',
                                           style: AppTypography.titleMd.copyWith(
-                                            color: AppColors.primary,
+                                            color: context.colors.primary,
                                             fontWeight: FontWeight.w700,
                                           ),
                                         ),
@@ -119,10 +119,10 @@ class ShoppingCartScreen extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       IconButton(
-                                        icon: const Icon(
+                                        icon: Icon(
                                           Icons.delete_outline_rounded,
                                           size: 20,
-                                          color: AppColors.error,
+                                          color: context.colors.error,
                                         ),
                                         onPressed: () {
                                           context.read<CartCubit>().removeItem(
@@ -132,12 +132,13 @@ class ShoppingCartScreen extends StatelessWidget {
                                       ),
                                       Container(
                                         decoration: BoxDecoration(
-                                          color: AppColors.surface,
+                                          color: context.colors.surface,
                                           borderRadius: BorderRadius.circular(
                                             AppDimensions.radiusFull,
                                           ),
                                           border: Border.all(
-                                            color: AppColors.outlineVariant,
+                                            color:
+                                                context.colors.outlineVariant,
                                           ),
                                         ),
                                         padding: const EdgeInsets.symmetric(
@@ -192,10 +193,12 @@ class ShoppingCartScreen extends StatelessWidget {
 
                       // Bottom Summary & Checkout Button
                       Container(
-                        decoration: const BoxDecoration(
-                          color: AppColors.surface,
+                        decoration: BoxDecoration(
+                          color: context.colors.surface,
                           border: Border(
-                            top: BorderSide(color: AppColors.outlineVariant),
+                            top: BorderSide(
+                              color: context.colors.outlineVariant,
+                            ),
                           ),
                         ),
                         padding: const EdgeInsets.all(AppDimensions.pageMargin),
@@ -222,9 +225,9 @@ class ShoppingCartScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            const Divider(
+                            Divider(
                               height: AppDimensions.gutterLg,
-                              color: AppColors.outlineVariant,
+                              color: context.colors.outlineVariant,
                             ),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -233,7 +236,7 @@ class ShoppingCartScreen extends StatelessWidget {
                                 Text(
                                   '\$${cart.total.toStringAsFixed(2)}',
                                   style: AppTypography.headlineMd.copyWith(
-                                    color: AppColors.primary,
+                                    color: context.colors.primary,
                                   ),
                                 ),
                               ],
@@ -244,7 +247,7 @@ class ShoppingCartScreen extends StatelessWidget {
                               child: ElevatedButton(
                                 onPressed: () => context.push('/checkout'),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primary,
+                                  backgroundColor: context.colors.primary,
                                   padding: const EdgeInsets.symmetric(
                                     vertical: AppDimensions.gutterMd,
                                   ),
@@ -261,16 +264,16 @@ class ShoppingCartScreen extends StatelessWidget {
                                     Text(
                                       'Proceed to Checkout',
                                       style: AppTypography.labelLg.copyWith(
-                                        color: AppColors.onPrimary,
+                                        color: context.colors.onPrimary,
                                       ),
                                     ),
                                     const SizedBox(
                                       width: AppDimensions.gutterSm,
                                     ),
-                                    const Icon(
+                                    Icon(
                                       Icons.arrow_forward_rounded,
                                       size: 18,
-                                      color: AppColors.onPrimary,
+                                      color: context.colors.onPrimary,
                                     ),
                                   ],
                                 ),
@@ -292,10 +295,10 @@ class ShoppingCartScreen extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
+          Icon(
             Icons.shopping_bag_outlined,
             size: 64,
-            color: AppColors.outline,
+            color: context.colors.outline,
           ),
           const SizedBox(height: AppDimensions.gutterLg),
           Text('Your cart is empty', style: AppTypography.headlineMd),
@@ -303,14 +306,14 @@ class ShoppingCartScreen extends StatelessWidget {
           Text(
             'Explore our collection and add your next pair.',
             style: AppTypography.bodySm.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: context.colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: AppDimensions.gutterXl),
           ElevatedButton(
             onPressed: () => context.go('/home'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: context.colors.primary,
               padding: const EdgeInsets.symmetric(
                 horizontal: AppDimensions.gutterXl,
                 vertical: AppDimensions.gutterMd,
@@ -321,7 +324,9 @@ class ShoppingCartScreen extends StatelessWidget {
             ),
             child: Text(
               'Explore Sneakers',
-              style: AppTypography.labelLg.copyWith(color: AppColors.onPrimary),
+              style: AppTypography.labelLg.copyWith(
+                color: context.colors.onPrimary,
+              ),
             ),
           ),
         ],

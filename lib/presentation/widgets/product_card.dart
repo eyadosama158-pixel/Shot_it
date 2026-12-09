@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
 import '../../core/constants/app_typography.dart';
+import '../../core/theme/app_palette.dart';
 import '../../data/models/product_model.dart';
 import 'product_image_placeholder.dart';
 
@@ -18,10 +18,10 @@ class ProductCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLow,
+          color: context.colors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
           border: Border.all(
-            color: AppColors.outlineVariant.withValues(alpha: 0.6),
+            color: context.colors.outlineVariant.withValues(alpha: 0.6),
           ),
         ),
         clipBehavior: Clip.antiAlias,
@@ -48,7 +48,7 @@ class ProductCard extends StatelessWidget {
                   Text(
                     product.brand.toUpperCase(),
                     style: AppTypography.labelSm.copyWith(
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -64,7 +64,7 @@ class ProductCard extends StatelessWidget {
                   Text(
                     '\$${product.price.toStringAsFixed(2)}',
                     style: AppTypography.titleMd.copyWith(
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

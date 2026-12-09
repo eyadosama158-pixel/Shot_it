@@ -17,17 +17,21 @@ class CustomerCubit extends Cubit<CustomerState> {
     await _sub?.cancel();
     _sub = _repository.watchProfile().listen(
       (profile) {
-        emit(state.copyWith(
-          status: CustomerStatus.ready,
-          profile: profile,
-          clearMessage: true,
-        ));
+        emit(
+          state.copyWith(
+            status: CustomerStatus.ready,
+            profile: profile,
+            clearMessage: true,
+          ),
+        );
       },
       onError: (e) {
-        emit(state.copyWith(
-          status: CustomerStatus.failure,
-          message: 'Unable to load profile.',
-        ));
+        emit(
+          state.copyWith(
+            status: CustomerStatus.failure,
+            message: 'Unable to load profile.',
+          ),
+        );
       },
     );
 
@@ -36,10 +40,12 @@ class CustomerCubit extends Cubit<CustomerState> {
     } catch (_) {
       // Profile creation may fail if rules are not deployed yet; snapshot may still work.
       if (state.profile == null) {
-        emit(state.copyWith(
-          status: CustomerStatus.failure,
-          message: 'Profile could not be initialized. Check Firestore rules/connection.',
-        ));
+        emit(
+          state.copyWith(
+            status: CustomerStatus.failure,
+            message: 'Profile could not be initialized. Check Firestore rules/connection.',
+          ),
+        );
       }
     }
   }
@@ -51,7 +57,12 @@ class CustomerCubit extends Cubit<CustomerState> {
       emit(state.copyWith(savingPhone: false));
       return true;
     } catch (e) {
-      emit(state.copyWith(savingPhone: false, message: 'Failed to save phone number.'));
+      emit(
+        state.copyWith(
+          savingPhone: false,
+          message: 'Failed to save phone number.',
+        ),
+      );
       return false;
     }
   }
@@ -63,7 +74,12 @@ class CustomerCubit extends Cubit<CustomerState> {
       emit(state.copyWith(savingAddress: false));
       return true;
     } catch (e) {
-      emit(state.copyWith(savingAddress: false, message: 'Failed to save delivery address.'));
+      emit(
+        state.copyWith(
+          savingAddress: false,
+          message: 'Failed to save delivery address.',
+        ),
+      );
       return false;
     }
   }

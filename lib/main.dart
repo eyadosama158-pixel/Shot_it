@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 
@@ -7,8 +7,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
 import 'app/app_router.dart';
-import 'core/constants/app_colors.dart';
 import 'core/database/hive_initializer.dart';
+import 'core/theme/app_theme.dart';
+import 'logic/cubits/theme/theme_cubit.dart';
 
 import 'data/local/hive_order_cart_local_data_source.dart';
 import 'data/repositories/cart_repository.dart';
@@ -30,11 +31,17 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await HiveInitializer.init();
 
-  runApp(const ShotItApp());
+  // Load the saved theme preference before showing the first frame so the app
+  // never flashes the wrong theme.
+  final initialThemeMode = await ThemeCubit.loadInitialMode();
+
+  runApp(ShotItApp(initialThemeMode: initialThemeMode));
 }
 
 class ShotItApp extends StatelessWidget {
-  const ShotItApp({super.key});
+  const ShotItApp({super.key, required this.initialThemeMode});
+
+  final ThemeMode initialThemeMode;
 
   @override
   Widget build(BuildContext context) {
@@ -56,15 +63,20 @@ class ShotItApp extends StatelessWidget {
       ],
       child: MultiBlocProvider(
         providers: [
+          BlocProvider<ThemeCubit>(
+            create: (_) => ThemeCubit(initialMode: initialThemeMode),
+          ),
           BlocProvider<ProductCubit>(
-            create: (context) => ProductCubit(context.read<ProductRepository>()),
+            create: (context) =>
+                ProductCubit(context.read<ProductRepository>()),
           ),
           BlocProvider<CartCubit>(
             create: (context) => CartCubit(context.read<CartRepository>()),
           ),
           BlocProvider<AuthCubit>(create: (_) => AuthCubit()),
           BlocProvider<CustomerCubit>(
-            create: (context) => CustomerCubit(context.read<CustomerRepository>()),
+            create: (context) =>
+                CustomerCubit(context.read<CustomerRepository>()),
           ),
           BlocProvider<OrderCubit>(
             create: (context) => OrderCubit(context.read<OrderRepository>()),
@@ -112,19 +124,17 @@ class _AppBootstrapState extends State<_AppBootstrap> {
           cartCubit.clearInMemoryOnly(); // do not delete saved cart/orders
         }
       },
-      child: MaterialApp.router(
-        title: 'Shot It Sneaker Store',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: AppColors.primary,
-            primary: AppColors.primary,
-            surface: AppColors.surface,
-          ),
-          scaffoldBackgroundColor: AppColors.surface,
-        ),
-        routerConfig: appRouter,
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, themeMode) {
+          return MaterialApp.router(
+            title: 'Shot It Sneaker Store',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: themeMode,
+            routerConfig: appRouter,
+          );
+        },
       ),
     );
   }

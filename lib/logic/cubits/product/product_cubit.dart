@@ -3,8 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../data/models/product_model.dart';
 import '../../../data/repositories/product_repository.dart';
 import '../../../data/services/product_service.dart';
+import 'product_sort_option.dart';
 import 'product_state.dart';
 
+export 'product_categories.dart';
+export 'product_sort_option.dart';
 export 'product_state.dart';
 
 class ProductCubit extends Cubit<ProductState> {
@@ -12,33 +15,47 @@ class ProductCubit extends Cubit<ProductState> {
 
   List<ProductModel> _products = const [];
   bool _hasLoadedProducts = false;
-  bool _isLoading = false;
+  Future<void>? _loadFuture;
 
   ProductCubit(this._productRepository) : super(const ProductInitial());
 
-  Future<void> loadProducts({bool forceRefresh = false}) async {
-    if (_isLoading) return;
+  Future<void> loadProducts({bool forceRefresh = false}) {
+    // Never run two loads at once; await the in-flight request instead so a
+    // slower response can not overwrite a newer state.
+    final inFlight = _loadFuture;
+    if (inFlight != null) return inFlight;
 
     if (!forceRefresh && _hasLoadedProducts) {
       if (state is! ProductLoaded) _emitLoaded(_products);
-      return;
+      return Future.value();
     }
 
     final previous = state is ProductLoaded ? state as ProductLoaded : null;
-    _isLoading = true;
+    final future = _performLoad(forceRefresh: forceRefresh, previous: previous);
+    _loadFuture = future;
+
+    return future.whenComplete(() {
+      if (identical(_loadFuture, future)) {
+        _loadFuture = null;
+      }
+    });
+  }
+
+  Future<void> _performLoad({
+    required bool forceRefresh,
+    ProductLoaded? previous,
+  }) async {
     emit(const ProductLoading());
 
     try {
       final products = await _productRepository.getAllProducts(
         forceRefresh: forceRefresh,
       );
-      _products = products;
+      _products = _dedupeById(products);
       _hasLoadedProducts = true;
-      _emitLoaded(products, previous: previous);
+      _emitLoaded(_products, previous: previous);
     } catch (error) {
       emit(ProductError(_messageFor(error)));
-    } finally {
-      _isLoading = false;
     }
   }
 
@@ -62,7 +79,29 @@ class ProductCubit extends Cubit<ProductState> {
   }
 
   void selectCategory(String category) {
-    _updateLoaded((current) => current.copyWith(selectedCategory: category));
+    final target = category.trim().isEmpty ? ProductLoaded.all : category;
+    _updateLoaded((current) => current.copyWith(selectedCategory: target));
+  }
+
+  /// Applies a category coming from another screen (for example the Explore
+  /// grid) and, when requested, starts from a clean filter state.
+  void applyCategory(String category, {bool resetOtherFilters = true}) {
+    final target = category.trim().isEmpty ? ProductLoaded.all : category;
+
+    _updateLoaded((current) {
+      if (!resetOtherFilters) {
+        return current.copyWith(selectedCategory: target);
+      }
+
+      return current.copyWith(
+        selectedCategory: target,
+        selectedBrand: ProductLoaded.all,
+        selectedGender: ProductLoaded.all,
+        selectedSilhouette: ProductLoaded.all,
+        searchQuery: '',
+        sortOption: ProductSortOption.recommended,
+      );
+    });
   }
 
   void searchProducts(String query) {
@@ -83,13 +122,19 @@ class ProductCubit extends Cubit<ProductState> {
     );
   }
 
+  void setSortOption(ProductSortOption option) {
+    _updateLoaded((current) => current.copyWith(sortOption: option));
+  }
+
   void clearFilters() {
     _updateLoaded(
       (current) => current.copyWith(
+        selectedCategory: ProductLoaded.all,
         selectedBrand: ProductLoaded.all,
         selectedGender: ProductLoaded.all,
         selectedSilhouette: ProductLoaded.all,
         searchQuery: '',
+        sortOption: ProductSortOption.recommended,
       ),
     );
   }
@@ -101,17 +146,10 @@ class ProductCubit extends Cubit<ProductState> {
       return;
     }
 
-    if (!_hasLoadedProducts) {
-      loadProducts().then((_) {
-        final loaded = state;
-        if (loaded is ProductLoaded) emit(update(loaded));
-      });
-      return;
-    }
-
-    _emitLoaded(_products);
-    final loaded = state;
-    if (loaded is ProductLoaded) emit(update(loaded));
+    loadProducts().then((_) {
+      final loaded = state;
+      if (loaded is ProductLoaded) emit(update(loaded));
+    });
   }
 
   void _emitLoaded(List<ProductModel> products, {ProductLoaded? previous}) {
@@ -145,8 +183,20 @@ class ProductCubit extends Cubit<ProductState> {
         selectedGender: previous?.selectedGender ?? ProductLoaded.all,
         selectedSilhouette: previous?.selectedSilhouette ?? ProductLoaded.all,
         searchQuery: previous?.searchQuery ?? '',
+        sortOption: previous?.sortOption ?? ProductSortOption.recommended,
       ),
     );
+  }
+
+  List<ProductModel> _dedupeById(List<ProductModel> products) {
+    final seen = <String>{};
+    final unique = <ProductModel>[];
+
+    for (final product in products) {
+      if (seen.add(product.id)) unique.add(product);
+    }
+
+    return List<ProductModel>.unmodifiable(unique);
   }
 
   String _messageFor(Object error) {

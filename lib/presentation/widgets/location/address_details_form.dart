@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../logic/cubits/location/location_cubit.dart';
@@ -125,16 +125,16 @@ class _AddressDetailsFormState extends State<AddressDetailsForm> {
           child: Text(
             label,
             style: AppTypography.labelSm.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: context.colors.onSurfaceVariant,
             ),
           ),
         ),
         const SizedBox(height: AppDimensions.gutterXs),
         Container(
           decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLow,
+            color: context.colors.surfaceContainerLow,
             borderRadius: BorderRadius.circular(AppDimensions.radiusDefault),
-            border: Border.all(color: AppColors.outlineVariant),
+            border: Border.all(color: context.colors.outlineVariant),
           ),
           child: TextField(
             controller: controller,
@@ -152,9 +152,9 @@ class _AddressDetailsFormState extends State<AddressDetailsForm> {
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: AppTypography.bodySm.copyWith(
-                color: AppColors.outline,
+                color: context.colors.outline,
               ),
-              prefixIcon: Icon(icon, size: 18, color: AppColors.outline),
+              prefixIcon: Icon(icon, size: 18, color: context.colors.outline),
               prefixIconConstraints: const BoxConstraints(
                 minWidth: 40,
                 minHeight: 40,

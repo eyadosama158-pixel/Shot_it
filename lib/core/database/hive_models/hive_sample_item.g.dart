@@ -16,10 +16,7 @@ class HiveSampleItemAdapter extends TypeAdapter<HiveSampleItem> {
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-    return HiveSampleItem(
-      id: fields[0] as String,
-      label: fields[1] as String,
-    );
+    return HiveSampleItem(id: fields[0] as String, label: fields[1] as String);
   }
 
   @override

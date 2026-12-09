@@ -1,4 +1,4 @@
-﻿/// Central registry of Hive type identifiers.
+/// Central registry of Hive type identifiers.
 ///
 /// Every persisted model annotated with `@HiveType` needs a unique `typeId`
 /// in the range `0`-`223`. Keeping them in one place makes clashes obvious as

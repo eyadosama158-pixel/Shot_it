@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shot_it/presentation/widgets/product_image_placeholder.dart';
-import 'package:shot_it/core/constants/app_colors.dart';
+import 'package:shot_it/core/theme/app_palette.dart';
 import 'package:shot_it/core/constants/app_dimensions.dart';
 import 'package:shot_it/core/constants/app_typography.dart';
 import 'package:shot_it/data/models/product_model.dart';
@@ -124,7 +124,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     }
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -165,7 +165,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
   Widget _buildLoadingState(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -188,14 +188,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     child: Container(
                       width: 40,
                       height: 40,
-                      decoration: const BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
+                      decoration: BoxDecoration(
+                        color: context.colors.surfaceContainerLow,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back,
                         size: 20,
-                        color: AppColors.onSurface,
+                        color: context.colors.onSurface,
                       ),
                     ),
                   ),
@@ -207,16 +207,16 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             Expanded(
               child: Center(
                 child: _isLoading
-                    ? const CircularProgressIndicator(color: AppColors.primary)
+                    ? CircularProgressIndicator(color: context.colors.primary)
                     : Padding(
                         padding: const EdgeInsets.all(AppDimensions.pageMargin),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.cloud_off_outlined,
                               size: 48,
-                              color: AppColors.error,
+                              color: context.colors.error,
                             ),
                             const SizedBox(height: AppDimensions.gutterMd),
                             Text(
@@ -229,7 +229,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                               _error ??
                                   'Please check your connection and try again.',
                               style: AppTypography.bodySm.copyWith(
-                                color: AppColors.onSurfaceVariant,
+                                color: context.colors.onSurfaceVariant,
                               ),
                               textAlign: TextAlign.center,
                             ),
@@ -237,7 +237,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                             ElevatedButton(
                               onPressed: _loadProduct,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
+                                backgroundColor: context.colors.primary,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: AppDimensions.gutterXl,
                                   vertical: AppDimensions.gutterMd,
@@ -251,7 +251,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                               child: Text(
                                 'Try again',
                                 style: AppTypography.labelLg.copyWith(
-                                  color: AppColors.onPrimary,
+                                  color: context.colors.onPrimary,
                                 ),
                               ),
                             ),
@@ -287,14 +287,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             child: Container(
               width: 40,
               height: 40,
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceContainerLow,
+              decoration: BoxDecoration(
+                color: context.colors.surfaceContainerLow,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_back,
                 size: 20,
-                color: AppColors.onSurface,
+                color: context.colors.onSurface,
               ),
             ),
           ),
@@ -311,7 +311,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
       aspectRatio: 1.0,
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLow,
+          color: context.colors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
         ),
         clipBehavior: Clip.antiAlias,
@@ -326,8 +326,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     center: Alignment.center,
                     radius: 0.75,
                     colors: [
-                      AppColors.surface.withValues(alpha: 0.6),
-                      AppColors.surfaceContainerLow,
+                      context.colors.surface.withValues(alpha: 0.6),
+                      context.colors.surfaceContainerLow,
                     ],
                   ),
                 ),
@@ -359,7 +359,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     vertical: AppDimensions.gutterXs,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surface.withValues(alpha: 0.95),
+                    color: context.colors.surface.withValues(alpha: 0.95),
                     borderRadius: BorderRadius.circular(
                       AppDimensions.radiusFull,
                     ),
@@ -374,7 +374,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   child: Text(
                     'In Stock',
                     style: AppTypography.labelSm.copyWith(
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                     ),
                   ),
                 ),
@@ -399,7 +399,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             slideOffset: const Offset(0, 0.3),
             child: Text(
               '${_currentProduct.brand}${_currentProduct.silhouette.isEmpty ? '' : ' · ${_currentProduct.silhouette}'}',
-              style: AppTypography.labelLg.copyWith(color: AppColors.primary),
+              style: AppTypography.labelLg.copyWith(
+                color: context.colors.primary,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -413,7 +415,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
           slideOffset: Offset.zero,
           child: Row(
             children: [
-              const Icon(Icons.star, size: 18, color: AppColors.primary),
+              Icon(Icons.star, size: 18, color: context.colors.primary),
               const SizedBox(width: AppDimensions.gutterXs),
               Text(
                 '4.9',
@@ -469,7 +471,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
           child: Text(
             '\$${_currentProduct.price.toStringAsFixed(2)}',
             style: AppTypography.headlineMd.copyWith(
-              color: AppColors.primary,
+              color: context.colors.primary,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -487,7 +489,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
       slideOffset: const Offset(0, 0.25),
       child: Text(
         _currentProduct.description.isNotEmpty ? _currentProduct.description : 'Engineered with breathable knit mesh and dual-density responsive foam for effortless daily miles and crisp street style.',
-        style: AppTypography.bodyMd.copyWith(color: AppColors.onSurfaceVariant),
+        style: AppTypography.bodyMd.copyWith(
+          color: context.colors.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -511,7 +515,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 child: Text(
                   'Size guide',
                   style: AppTypography.labelMd.copyWith(
-                    color: AppColors.primary,
+                    color: context.colors.primary,
                   ),
                 ),
               ),
@@ -544,12 +548,12 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColors.primary
-                          : AppColors.surfaceContainerLow,
+                          ? context.colors.primary
+                          : context.colors.surfaceContainerLow,
                       border: Border.all(
                         color: isSelected
-                            ? AppColors.primary
-                            : AppColors.outlineVariant,
+                            ? context.colors.primary
+                            : context.colors.outlineVariant,
                       ),
                       borderRadius: BorderRadius.circular(
                         AppDimensions.radiusDefault,
@@ -570,8 +574,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                       _sizes[index],
                       style: AppTypography.labelMd.copyWith(
                         color: isSelected
-                            ? AppColors.onPrimary
-                            : AppColors.onSurface,
+                            ? context.colors.onPrimary
+                            : context.colors.onSurface,
                         fontWeight: isSelected
                             ? FontWeight.w700
                             : FontWeight.w600,
@@ -602,7 +606,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             return Text(
               '\$${value.toStringAsFixed(2)}',
               style: AppTypography.headlineMd.copyWith(
-                color: AppColors.primary,
+                color: context.colors.primary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             );
@@ -630,8 +634,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               vertical: AppDimensions.gutterSm,
             ),
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainerLow,
-              border: Border.all(color: AppColors.outlineVariant),
+              color: context.colors.surfaceContainerLow,
+              border: Border.all(color: context.colors.outlineVariant),
               borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
             ),
             child: Row(
@@ -647,14 +651,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   child: Container(
                     width: 28,
                     height: 28,
-                    decoration: const BoxDecoration(
-                      color: AppColors.surface,
+                    decoration: BoxDecoration(
+                      color: context.colors.surface,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.remove,
                       size: 16,
-                      color: AppColors.onSurface,
+                      color: context.colors.onSurface,
                     ),
                   ),
                 ),
@@ -678,14 +682,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   child: Container(
                     width: 28,
                     height: 28,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primary,
+                    decoration: BoxDecoration(
+                      color: context.colors.primary,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.add,
                       size: 16,
-                      color: AppColors.onPrimary,
+                      color: context.colors.onPrimary,
                     ),
                   ),
                 ),
@@ -716,7 +720,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                       'Added $_quantity x ${_currentProduct.name} (US ${_sizes[_selectedSizeIndex]}) to cart',
                     ),
                     duration: const Duration(seconds: 1),
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: context.colors.primary,
                   ),
                 );
               },
@@ -726,23 +730,23 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   vertical: AppDimensions.gutterMd,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: context.colors.primary,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                   boxShadow: AppDimensions.primaryButtonShadow,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.shopping_bag_outlined,
                       size: 20,
-                      color: AppColors.onPrimary,
+                      color: context.colors.onPrimary,
                     ),
                     const SizedBox(width: AppDimensions.gutterSm),
                     Text(
                       'Add to Cart',
                       style: AppTypography.labelLg.copyWith(
-                        color: AppColors.onPrimary,
+                        color: context.colors.onPrimary,
                       ),
                     ),
                   ],

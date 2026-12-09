@@ -19,7 +19,8 @@ class CustomerProfile {
     this.updatedAt,
   });
 
-  bool get hasPhoneNumber => phoneNumber != null && phoneNumber!.trim().isNotEmpty;
+  bool get hasPhoneNumber =>
+      phoneNumber != null && phoneNumber!.trim().isNotEmpty;
   bool get hasDeliveryAddress =>
       deliveryAddress != null && deliveryAddress!.fullAddress.trim().isNotEmpty;
 
@@ -39,8 +40,9 @@ class CustomerProfile {
       fullName: fullName ?? this.fullName,
       email: email ?? this.email,
       phoneNumber: clearPhoneNumber ? null : (phoneNumber ?? this.phoneNumber),
-      deliveryAddress:
-          clearDeliveryAddress ? null : (deliveryAddress ?? this.deliveryAddress),
+      deliveryAddress: clearDeliveryAddress
+          ? null
+          : (deliveryAddress ?? this.deliveryAddress),
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -61,7 +63,9 @@ class CustomerProfile {
     final addressRaw = data['deliveryAddress'];
     DeliveryAddressModel? address;
     if (addressRaw is Map) {
-      address = DeliveryAddressModel.fromJson(Map<String, dynamic>.from(addressRaw));
+      address = DeliveryAddressModel.fromJson(
+        Map<String, dynamic>.from(addressRaw),
+      );
     }
 
     return CustomerProfile(

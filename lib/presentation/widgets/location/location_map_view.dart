@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 
@@ -87,7 +87,7 @@ class _LocationMapViewState extends State<LocationMapView> {
             initialZoom: widget.initialZoom,
             minZoom: 3,
             maxZoom: 19,
-            backgroundColor: AppColors.surfaceContainerHigh,
+            backgroundColor: context.colors.surfaceContainerHigh,
             interactionOptions: const InteractionOptions(
               flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
             ),
@@ -128,13 +128,13 @@ class _LocationMapViewState extends State<LocationMapView> {
                       height: 40,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: AppColors.primary.withValues(alpha: 0.12),
+                        color: context.colors.primary.withValues(alpha: 0.12),
                       ),
                     ),
                     Icon(
                       Icons.location_on_rounded,
                       size: 46,
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                       shadows: const [
                         Shadow(
                           color: Color.fromRGBO(6, 29, 99, 0.35),
@@ -162,25 +162,25 @@ class _LocationMapViewState extends State<LocationMapView> {
                   vertical: AppDimensions.gutterXs + 2,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.deepNavy.withValues(alpha: 0.82),
+                  color: context.colors.deepNavy.withValues(alpha: 0.82),
                   borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const SizedBox(
+                    SizedBox(
                       width: 12,
                       height: 12,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: AppColors.pureWhite,
+                        color: context.colors.pureWhite,
                       ),
                     ),
                     const SizedBox(width: AppDimensions.gutterSm),
                     Text(
                       'Selecting location',
                       style: AppTypography.labelSm.copyWith(
-                        color: AppColors.pureWhite,
+                        color: context.colors.pureWhite,
                       ),
                     ),
                   ],

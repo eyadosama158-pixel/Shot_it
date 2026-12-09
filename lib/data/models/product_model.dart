@@ -59,16 +59,34 @@ class ProductModel {
   }
 
   DateTime? get releasedDate {
-    final parts = released.split('-');
+    final value = released.trim();
+    if (value.isEmpty) return null;
+
+    final isoDate = DateTime.tryParse(value);
+    if (isoDate != null) return isoDate;
+
+    // The sneaker API returns dates as MM-DD-YYYY.
+    final parts = value.split(RegExp(r'[-/]'));
     if (parts.length == 3) {
       final month = int.tryParse(parts[0]);
       final day = int.tryParse(parts[1]);
       final year = int.tryParse(parts[2]);
-      if (month != null && day != null && year != null) {
-        return DateTime(year, month, day);
+      if (month != null &&
+          day != null &&
+          year != null &&
+          month >= 1 &&
+          month <= 12 &&
+          day >= 1 &&
+          day <= 31 &&
+          year > 0) {
+        final date = DateTime(year, month, day);
+        final isValid =
+            date.year == year && date.month == month && date.day == day;
+        if (isValid) return date;
       }
     }
-    return DateTime.tryParse(released);
+
+    return null;
   }
 
   Map<String, dynamic> toJson() {

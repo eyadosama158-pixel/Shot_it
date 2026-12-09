@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../widgets/product_image_placeholder.dart';
@@ -45,15 +45,12 @@ class CategoriesScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.colors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.onSurface,
-          ),
+          icon: Icon(Icons.arrow_back_rounded, color: context.colors.onSurface),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -77,14 +74,15 @@ class CategoriesScreen extends StatelessWidget {
           itemBuilder: (context, index) {
             final cat = categories[index];
             return GestureDetector(
-              onTap: () => context.go('/search'),
+              onTap: () =>
+                  context.push('/search', extra: cat['name'] as String),
               child: Container(
                 padding: const EdgeInsets.all(AppDimensions.gutterMd),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
+                  color: context.colors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                   border: Border.all(
-                    color: AppColors.outlineVariant.withValues(alpha: 0.6),
+                    color: context.colors.outlineVariant.withValues(alpha: 0.6),
                   ),
                 ),
                 child: Row(
@@ -109,16 +107,16 @@ class CategoriesScreen extends StatelessWidget {
                           Text(
                             cat['count'] as String,
                             style: AppTypography.bodySm.copyWith(
-                              color: AppColors.onSurfaceVariant,
+                              color: context.colors.onSurfaceVariant,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.arrow_forward_ios_rounded,
                       size: 16,
-                      color: AppColors.outline,
+                      color: context.colors.outline,
                     ),
                   ],
                 ),

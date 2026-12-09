@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../data/services/geocoding_service.dart';
@@ -75,9 +75,9 @@ class _LocationSearchBarState extends State<LocationSearchBar> {
   Widget _buildField(LocationState state) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.pureWhite,
+        color: context.colors.pureWhite,
         borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-        border: Border.all(color: AppColors.outlineVariant),
+        border: Border.all(color: context.colors.outlineVariant),
         boxShadow: AppDimensions.elevatedCardShadow,
       ),
       child: TextField(
@@ -88,17 +88,19 @@ class _LocationSearchBarState extends State<LocationSearchBar> {
         onChanged: _handleChanged,
         decoration: InputDecoration(
           hintText: 'Search street, area or location...',
-          hintStyle: AppTypography.bodyMd.copyWith(color: AppColors.outline),
+          hintStyle: AppTypography.bodyMd.copyWith(
+            color: context.colors.outline,
+          ),
           border: InputBorder.none,
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: AppDimensions.gutterLg,
             vertical: AppDimensions.gutterMd,
           ),
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.search_rounded,
             size: 20,
-            color: AppColors.outline,
+            color: context.colors.outline,
           ),
           prefixIconConstraints: const BoxConstraints(
             minWidth: 48,
@@ -116,14 +118,14 @@ class _LocationSearchBarState extends State<LocationSearchBar> {
 
   Widget? _buildSuffix(LocationState state) {
     if (state.isSearching) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(14),
         child: SizedBox(
           width: 18,
           height: 18,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            color: AppColors.primary,
+            color: context.colors.primary,
           ),
         ),
       );
@@ -131,10 +133,10 @@ class _LocationSearchBarState extends State<LocationSearchBar> {
 
     if (_controller.text.isNotEmpty) {
       return IconButton(
-        icon: const Icon(
+        icon: Icon(
           Icons.close_rounded,
           size: 18,
-          color: AppColors.outline,
+          color: context.colors.outline,
         ),
         onPressed: _handleClear,
         splashRadius: 20,
@@ -148,9 +150,9 @@ class _LocationSearchBarState extends State<LocationSearchBar> {
     return Container(
       constraints: const BoxConstraints(maxHeight: 340),
       decoration: BoxDecoration(
-        color: AppColors.pureWhite,
+        color: context.colors.pureWhite,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        border: Border.all(color: AppColors.outlineVariant),
+        border: Border.all(color: context.colors.outlineVariant),
         boxShadow: AppDimensions.elevatedCardShadow,
       ),
       clipBehavior: Clip.antiAlias,
@@ -160,7 +162,7 @@ class _LocationSearchBarState extends State<LocationSearchBar> {
 
   Widget _buildResultsContent(BuildContext context, LocationState state) {
     if (state.isSearching && state.searchResults.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(AppDimensions.gutterLg),
         child: Row(
           children: [
@@ -169,7 +171,7 @@ class _LocationSearchBarState extends State<LocationSearchBar> {
               height: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.primary,
+                color: context.colors.primary,
               ),
             ),
             SizedBox(width: AppDimensions.gutterMd),
@@ -188,17 +190,17 @@ class _LocationSearchBarState extends State<LocationSearchBar> {
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.cloud_off_outlined,
                   size: 20,
-                  color: AppColors.error,
+                  color: context.colors.error,
                 ),
                 const SizedBox(width: AppDimensions.gutterSm),
                 Expanded(
                   child: Text(
                     state.searchError!,
                     style: AppTypography.bodySm.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: context.colors.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -214,7 +216,9 @@ class _LocationSearchBarState extends State<LocationSearchBar> {
               ),
               child: Text(
                 'Try again',
-                style: AppTypography.labelMd.copyWith(color: AppColors.primary),
+                style: AppTypography.labelMd.copyWith(
+                  color: context.colors.primary,
+                ),
               ),
             ),
           ],
@@ -227,17 +231,17 @@ class _LocationSearchBarState extends State<LocationSearchBar> {
         padding: const EdgeInsets.all(AppDimensions.gutterLg),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.search_off_rounded,
               size: 20,
-              color: AppColors.outline,
+              color: context.colors.outline,
             ),
             const SizedBox(width: AppDimensions.gutterSm),
             Expanded(
               child: Text(
                 'No places found. Try a different street, area or city.',
                 style: AppTypography.bodySm.copyWith(
-                  color: AppColors.onSurfaceVariant,
+                  color: context.colors.onSurfaceVariant,
                 ),
               ),
             ),
@@ -251,7 +255,7 @@ class _LocationSearchBarState extends State<LocationSearchBar> {
       shrinkWrap: true,
       itemCount: state.searchResults.length,
       separatorBuilder: (_, _) =>
-          const Divider(height: 1, color: AppColors.outlineVariant),
+          Divider(height: 1, color: context.colors.outlineVariant),
       itemBuilder: (context, index) {
         final result = state.searchResults[index];
         return _SearchResultTile(
@@ -287,15 +291,15 @@ class _SearchResultTile extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.primaryContainer,
+                color: context.colors.primaryContainer,
                 borderRadius: BorderRadius.circular(
                   AppDimensions.radiusDefault,
                 ),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.place_rounded,
                 size: 18,
-                color: AppColors.primary,
+                color: context.colors.primary,
               ),
             ),
             const SizedBox(width: AppDimensions.gutterMd),
@@ -315,17 +319,17 @@ class _SearchResultTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodySm.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: context.colors.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: AppDimensions.gutterSm),
-            const Icon(
+            Icon(
               Icons.north_west_rounded,
               size: 16,
-              color: AppColors.outline,
+              color: context.colors.outline,
             ),
           ],
         ),

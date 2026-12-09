@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import 'package:shot_it/core/constants/app_colors.dart';
 import 'package:shot_it/core/constants/app_dimensions.dart';
 import 'package:shot_it/core/constants/app_typography.dart';
+import 'package:shot_it/core/theme/app_palette.dart';
 import 'package:shot_it/data/models/delivery_address_model.dart';
 import 'package:shot_it/data/models/product_model.dart';
 import 'package:shot_it/data/repositories/location_repository.dart';
@@ -81,17 +81,17 @@ final GoRouter appRouter = GoRouter(
   },
 
   errorBuilder: (context, state) => Scaffold(
-    backgroundColor: AppColors.surface,
+    backgroundColor: context.colors.surface,
     body: Center(
       child: Padding(
         padding: const EdgeInsets.all(AppDimensions.pageMargin),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline_rounded,
               size: 48,
-              color: AppColors.error,
+              color: context.colors.error,
             ),
             const SizedBox(height: AppDimensions.gutterMd),
             Text('Page Not Found', style: AppTypography.headlineMd),
@@ -99,14 +99,14 @@ final GoRouter appRouter = GoRouter(
             Text(
               'The route "${state.uri}" does not exist.',
               style: AppTypography.bodySm.copyWith(
-                color: AppColors.onSurfaceVariant,
+                color: context.colors.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: AppDimensions.gutterXl),
             ElevatedButton(
               onPressed: () => context.go('/home'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.colors.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                 ),
@@ -114,7 +114,7 @@ final GoRouter appRouter = GoRouter(
               child: Text(
                 'Return to Home',
                 style: AppTypography.labelLg.copyWith(
-                  color: AppColors.onPrimary,
+                  color: context.colors.onPrimary,
                 ),
               ),
             ),
@@ -198,7 +198,12 @@ final GoRouter appRouter = GoRouter(
       path: '/search',
       name: 'search',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) => const SearchScreen(),
+      builder: (context, state) {
+        final category = state.extra;
+        return SearchScreen(
+          initialCategory: category is String ? category : null,
+        );
+      },
     ),
     GoRoute(
       path: '/cart',

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../data/models/delivery_address_model.dart';
@@ -181,14 +181,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           builder: (context, cart) {
             final placing = context.watch<OrderCubit>().state.placing;
             return Scaffold(
-              backgroundColor: AppColors.surface,
+              backgroundColor: context.colors.surface,
               appBar: AppBar(
-                backgroundColor: AppColors.surface,
+                backgroundColor: context.colors.surface,
                 elevation: 0,
                 leading: IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_rounded,
-                    color: AppColors.onSurface,
+                    color: context.colors.onSurface,
                   ),
                   onPressed: () => context.pop(),
                 ),
@@ -211,11 +211,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           width: double.infinity,
                           padding: const EdgeInsets.all(AppDimensions.gutterMd),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceContainerLow,
+                            color: context.colors.surfaceContainerLow,
                             borderRadius: BorderRadius.circular(
                               AppDimensions.radiusMd,
                             ),
-                            border: Border.all(color: AppColors.outlineVariant),
+                            border: Border.all(
+                              color: context.colors.outlineVariant,
+                            ),
                           ),
                           child: Text(
                             'Your cart is empty.',
@@ -232,12 +234,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               AppDimensions.gutterMd,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceContainerLow,
+                              color: context.colors.surfaceContainerLow,
                               borderRadius: BorderRadius.circular(
                                 AppDimensions.radiusMd,
                               ),
                               border: Border.all(
-                                color: AppColors.outlineVariant.withValues(
+                                color: context.colors.outlineVariant.withValues(
                                   alpha: 0.5,
                                 ),
                               ),
@@ -252,7 +254,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                       Text(
                                         item.product.brand,
                                         style: AppTypography.labelSm.copyWith(
-                                          color: AppColors.primary,
+                                          color: context.colors.primary,
                                         ),
                                       ),
                                       Text(
@@ -262,7 +264,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                       Text(
                                         'Size: US ${item.size} • Qty: ${item.quantity}',
                                         style: AppTypography.bodySm.copyWith(
-                                          color: AppColors.onSurfaceVariant,
+                                          color:
+                                              context.colors.onSurfaceVariant,
                                         ),
                                       ),
                                     ],
@@ -271,7 +274,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 Text(
                                   '\$${item.subtotal.toStringAsFixed(2)}',
                                   style: AppTypography.titleMd.copyWith(
-                                    color: AppColors.primary,
+                                    color: context.colors.primary,
                                   ),
                                 ),
                               ],
@@ -352,7 +355,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       Container(
                         padding: const EdgeInsets.all(AppDimensions.gutterMd),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLow,
+                          color: context.colors.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(
                             AppDimensions.radiusMd,
                           ),
@@ -362,7 +365,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             _summaryRow('Subtotal', cart.subtotal),
                             const SizedBox(height: AppDimensions.gutterXs),
                             _summaryRow('Delivery', cart.deliveryFee),
-                            const Divider(color: AppColors.outlineVariant),
+                            Divider(color: context.colors.outlineVariant),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -373,7 +376,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 Text(
                                   '\$${cart.total.toStringAsFixed(2)}',
                                   style: AppTypography.headlineMd.copyWith(
-                                    color: AppColors.primary,
+                                    color: context.colors.primary,
                                   ),
                                 ),
                               ],
@@ -388,7 +391,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         child: ElevatedButton(
                           onPressed: placing ? null : _handlePlaceOrder,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                            backgroundColor: context.colors.primary,
                             padding: const EdgeInsets.symmetric(
                               vertical: AppDimensions.gutterMd,
                             ),
@@ -400,18 +403,18 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             elevation: 4,
                           ),
                           child: placing
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 20,
                                   height: 20,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: AppColors.onPrimary,
+                                    color: context.colors.onPrimary,
                                   ),
                                 )
                               : Text(
                                   'Place Order (\$${cart.total.toStringAsFixed(2)})',
                                   style: AppTypography.labelLg.copyWith(
-                                    color: AppColors.onPrimary,
+                                    color: context.colors.onPrimary,
                                   ),
                                 ),
                         ),
@@ -452,10 +455,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       child: Container(
         padding: const EdgeInsets.all(AppDimensions.gutterMd),
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLow,
+          color: context.colors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
           border: Border.all(
-            color: hasAddress ? AppColors.primary : AppColors.outlineVariant,
+            color: hasAddress
+                ? context.colors.primary
+                : context.colors.outlineVariant,
             width: hasAddress ? 1.4 : 1.0,
           ),
         ),
@@ -465,14 +470,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: AppColors.primaryContainer,
+                color: context.colors.primaryContainer,
                 borderRadius: BorderRadius.circular(
                   AppDimensions.radiusDefault,
                 ),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.location_on_rounded,
-                color: AppColors.primary,
+                color: context.colors.primary,
                 size: 22,
               ),
             ),
@@ -492,7 +497,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Text(
                       'Pin your exact delivery spot on the map.',
                       style: AppTypography.bodySm.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                        color: context.colors.onSurfaceVariant,
                       ),
                     )
                   else ...[
@@ -501,14 +506,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       Text(
                         unitLine,
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: context.colors.onSurfaceVariant,
                         ),
                       ),
                     if (region.isNotEmpty)
                       Text(
                         region,
                         style: AppTypography.bodySm.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: context.colors.onSurfaceVariant,
                         ),
                       ),
                   ],
@@ -523,13 +528,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   Text(
                     hasAddress ? 'Change' : 'Select',
                     style: AppTypography.labelMd.copyWith(
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     size: 18,
-                    color: AppColors.primary,
+                    color: context.colors.primary,
                   ),
                 ],
               ),
@@ -544,9 +549,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Container(
       padding: const EdgeInsets.all(AppDimensions.gutterMd),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: context.colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        border: Border.all(color: AppColors.outlineVariant),
+        border: Border.all(color: context.colors.outlineVariant),
       ),
       child: TextField(
         controller: _phoneController,
@@ -555,10 +560,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         decoration: InputDecoration(
           labelText: 'Phone Number',
           labelStyle: AppTypography.labelMd,
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.phone_outlined,
             size: 18,
-            color: AppColors.outline,
+            color: context.colors.outline,
           ),
           prefixIconConstraints: const BoxConstraints(
             minWidth: 32,
@@ -584,11 +589,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         padding: const EdgeInsets.all(AppDimensions.gutterMd),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primaryContainer.withValues(alpha: 0.3)
-              : AppColors.surfaceContainerLow,
+              ? context.colors.primaryContainer.withValues(alpha: 0.3)
+              : context.colors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.outlineVariant,
+            color: isSelected
+                ? context.colors.primary
+                : context.colors.outlineVariant,
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -597,8 +604,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             Icon(
               icon,
               color: isSelected
-                  ? AppColors.primary
-                  : AppColors.onSurfaceVariant,
+                  ? context.colors.primary
+                  : context.colors.onSurfaceVariant,
             ),
             const SizedBox(width: AppDimensions.gutterMd),
             Expanded(
@@ -609,19 +616,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   Text(
                     subtitle,
                     style: AppTypography.bodySm.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: context.colors.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
             ),
             if (isSelected)
-              const Icon(Icons.check_circle_rounded, color: AppColors.primary)
+              Icon(Icons.check_circle_rounded, color: context.colors.primary)
             else
-              const Icon(
-                Icons.circle_outlined,
-                color: AppColors.outlineVariant,
-              ),
+              Icon(Icons.circle_outlined, color: context.colors.outlineVariant),
           ],
         ),
       ),

@@ -2,12 +2,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shot_it/core/constants/app_colors.dart';
 import 'package:shot_it/core/constants/app_dimensions.dart';
 import 'package:shot_it/core/constants/app_typography.dart';
+import 'package:shot_it/core/theme/app_palette.dart';
 import 'package:shot_it/data/models/product_model.dart';
 import 'package:shot_it/logic/cubits/cart/cart_cubit.dart';
 import 'package:shot_it/logic/cubits/product/product_cubit.dart';
+import 'package:shot_it/logic/cubits/theme/theme_cubit.dart';
 import 'package:shot_it/presentation/widgets/product_card.dart';
 import 'package:shot_it/presentation/widgets/running_shoe_monogram.dart';
 
@@ -28,10 +29,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       body: SafeArea(
         child: RefreshIndicator(
-          color: AppColors.primary,
+          color: context.colors.primary,
           onRefresh: () async {
             await context.read<ProductCubit>().loadProducts(forceRefresh: true);
           },
@@ -96,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // 1. App Bar Header
   Widget _buildHeader() {
     return Container(
-      color: AppColors.surface,
+      color: context.colors.surface,
       padding: const EdgeInsets.only(
         left: AppDimensions.pageMargin,
         right: AppDimensions.pageMargin,
@@ -112,8 +113,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
-                  border: Border.all(color: AppColors.outlineVariant),
+                  color: context.colors.surfaceContainerLow,
+                  border: Border.all(color: context.colors.outlineVariant),
                   shape: BoxShape.circle,
                 ),
                 child: const Center(child: RunningShoeMonogram(size: 24)),
@@ -138,51 +139,86 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          BlocBuilder<CartCubit, CartState>(
-            builder: (context, state) {
-              return GestureDetector(
-                onTap: () => context.push('/cart'),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
+          Row(
+            children: [
+              BlocBuilder<ThemeCubit, ThemeMode>(
+                builder: (context, themeMode) {
+                  final systemDark =
+                      MediaQuery.platformBrightnessOf(context) ==
+                      Brightness.dark;
+                  final isDark = switch (themeMode) {
+                    ThemeMode.dark => true,
+                    ThemeMode.light => false,
+                    ThemeMode.system => systemDark,
+                  };
+                  return GestureDetector(
+                    onTap: () => context.read<ThemeCubit>().toggleLightDark(),
+                    child: Container(
                       width: 40,
                       height: 40,
-                      decoration: const BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
+                      decoration: BoxDecoration(
+                        color: context.colors.surfaceContainerLow,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
-                        Icons.shopping_bag_outlined,
+                      child: Icon(
+                        isDark
+                            ? Icons.light_mode_outlined
+                            : Icons.dark_mode_outlined,
                         size: 20,
-                        color: AppColors.onSurface,
+                        color: context.colors.onSurface,
                       ),
                     ),
-                    Positioned(
-                      top: -4,
-                      right: -4,
-                      child: Container(
-                        width: 20,
-                        height: 20,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primary,
-                          shape: BoxShape.circle,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          '${state.itemCount}',
-                          style: AppTypography.labelSm.copyWith(
-                            color: AppColors.onPrimary,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
+                  );
+                },
+              ),
+              const SizedBox(width: AppDimensions.gutterSm),
+              BlocBuilder<CartCubit, CartState>(
+                builder: (context, state) {
+                  return GestureDetector(
+                    onTap: () => context.push('/cart'),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: context.colors.surfaceContainerLow,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.shopping_bag_outlined,
+                            size: 20,
+                            color: context.colors.onSurface,
                           ),
                         ),
-                      ),
+                        Positioned(
+                          top: -4,
+                          right: -4,
+                          child: Container(
+                            width: 20,
+                            height: 20,
+                            decoration: BoxDecoration(
+                              color: context.colors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              '${state.itemCount}',
+                              style: AppTypography.labelSm.copyWith(
+                                color: context.colors.onPrimary,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              );
-            },
+                  );
+                },
+              ),
+            ],
           ),
         ],
       ),
@@ -199,31 +235,20 @@ class _HomeScreenState extends State<HomeScreen> {
           vertical: AppDimensions.gutterSm,
         ),
         decoration: BoxDecoration(
-          color: AppColors.surfaceContainerLow,
-          border: Border.all(color: AppColors.outlineVariant),
+          color: context.colors.surfaceContainerLow,
+          border: Border.all(color: context.colors.outlineVariant),
           borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
         ),
         child: Row(
           children: [
-            const Icon(Icons.search, size: 20, color: AppColors.outline),
+            Icon(Icons.search, size: 20, color: context.colors.outline),
             const SizedBox(width: AppDimensions.gutterSm),
             Expanded(
               child: Text(
                 'Search sneakers, brands...',
-                style: AppTypography.bodyMd.copyWith(color: AppColors.outline),
-              ),
-            ),
-            Container(
-              width: 32,
-              height: 32,
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.tune,
-                size: 18,
-                color: AppColors.onPrimary,
+                style: AppTypography.bodyMd.copyWith(
+                  color: context.colors.outline,
+                ),
               ),
             ),
           ],
@@ -236,7 +261,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildPromoBanner() {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: context.colors.primary,
         borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
         boxShadow: AppDimensions.promoBannerShadow,
       ),
@@ -254,7 +279,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     vertical: AppDimensions.gutterXs,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: context.colors.surface,
                     borderRadius: BorderRadius.circular(
                       AppDimensions.radiusFull,
                     ),
@@ -262,7 +287,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Text(
                     'New Season',
                     style: AppTypography.labelSm.copyWith(
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                     ),
                   ),
                 ),
@@ -270,14 +295,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 Text(
                   '20% Off Aero Pulse',
                   style: AppTypography.headlineMd.copyWith(
-                    color: AppColors.onPrimary,
+                    color: context.colors.onPrimary,
                   ),
                 ),
                 const SizedBox(height: AppDimensions.gutterXs),
                 Text(
                   'Lightweight carbon-plate runners.',
                   style: AppTypography.bodySm.copyWith(
-                    color: AppColors.primaryContainer,
+                    color: context.colors.primaryContainer,
                   ),
                 ),
                 const SizedBox(height: AppDimensions.gutterSm),
@@ -287,8 +312,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     context.go('/categories');
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.surface,
-                    foregroundColor: AppColors.primary,
+                    backgroundColor: context.colors.surface,
+                    foregroundColor: context.colors.primary,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppDimensions.gutterLg,
@@ -304,7 +329,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Text(
                     'Shop Now',
                     style: AppTypography.labelMd.copyWith(
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                     ),
                   ),
                 ),
@@ -318,17 +343,17 @@ class _HomeScreenState extends State<HomeScreen> {
               borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
               child: Container(
                 height: 112,
-                color: AppColors.electricBlue,
+                color: context.colors.electricBlue,
                 child: Center(
                   child: Container(
                     padding: const EdgeInsets.all(AppDimensions.gutterMd),
                     decoration: BoxDecoration(
-                      color: AppColors.surface.withValues(alpha: 0.15),
+                      color: context.colors.surface.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.directions_run_rounded,
-                      color: AppColors.surface,
+                      color: context.colors.surface,
                       size: 40,
                     ),
                   ),
@@ -347,7 +372,6 @@ class _HomeScreenState extends State<HomeScreen> {
       {'name': 'Nike', 'icon': Icons.bolt},
       {'name': 'Adidas', 'icon': Icons.directions_run},
       {'name': 'Jordan', 'icon': Icons.sports_basketball},
-      {'name': 'Puma', 'icon': Icons.directions_run_outlined},
     ];
 
     return Column(
@@ -360,7 +384,9 @@ class _HomeScreenState extends State<HomeScreen> {
               onTap: () => context.go('/categories'),
               child: Text(
                 'See all',
-                style: AppTypography.labelMd.copyWith(color: AppColors.primary),
+                style: AppTypography.labelMd.copyWith(
+                  color: context.colors.primary,
+                ),
               ),
             ),
           ],
@@ -376,8 +402,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   horizontal: AppDimensions.gutterSm,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
-                  border: Border.all(color: AppColors.outlineVariant),
+                  color: context.colors.surfaceContainerLow,
+                  border: Border.all(color: context.colors.outlineVariant),
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
                 ),
                 child: Column(
@@ -385,7 +411,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Icon(
                       brand['icon'] as IconData,
                       size: 22,
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                     ),
                     const SizedBox(height: AppDimensions.gutterXs),
                     Text(brand['name'] as String, style: AppTypography.labelSm),
@@ -430,11 +456,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppColors.primary
-                        : AppColors.surfaceContainerLow,
+                        ? context.colors.primary
+                        : context.colors.surfaceContainerLow,
                     border: isSelected
                         ? null
-                        : Border.all(color: AppColors.outlineVariant),
+                        : Border.all(color: context.colors.outlineVariant),
                     borderRadius: BorderRadius.circular(
                       AppDimensions.radiusFull,
                     ),
@@ -444,8 +470,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       cat,
                       style: AppTypography.labelMd.copyWith(
                         color: isSelected
-                            ? AppColors.onPrimary
-                            : AppColors.onSurface,
+                            ? context.colors.onPrimary
+                            : context.colors.onSurface,
                       ),
                     ),
                   ),
@@ -498,7 +524,9 @@ class _HomeScreenState extends State<HomeScreen> {
               onTap: () => context.push('/search'),
               child: Text(
                 actionLabel,
-                style: AppTypography.labelMd.copyWith(color: AppColors.primary),
+                style: AppTypography.labelMd.copyWith(
+                  color: context.colors.primary,
+                ),
               ),
             ),
           ],
@@ -553,19 +581,19 @@ class _HomeScreenState extends State<HomeScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: AppDimensions.gutterXl),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: context.colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
         border: Border.all(
-          color: AppColors.outlineVariant.withValues(alpha: 0.5),
+          color: context.colors.outlineVariant.withValues(alpha: 0.5),
         ),
       ),
-      child: const Center(
+      child: Center(
         child: SizedBox(
           width: 24,
           height: 24,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            color: AppColors.primary,
+            color: context.colors.primary,
           ),
         ),
       ),
@@ -577,31 +605,27 @@ class _HomeScreenState extends State<HomeScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimensions.gutterLg),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: context.colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
         border: Border.all(
-          color: AppColors.outlineVariant.withValues(alpha: 0.5),
+          color: context.colors.outlineVariant.withValues(alpha: 0.5),
         ),
       ),
       child: Column(
         children: [
-          const Icon(
-            Icons.cloud_off_outlined,
-            size: 36,
-            color: AppColors.error,
-          ),
+          Icon(Icons.cloud_off_outlined, size: 36, color: context.colors.error),
           const SizedBox(height: AppDimensions.gutterSm),
           Text(
             'Unable to load sneakers',
             style: AppTypography.titleMd.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: context.colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: AppDimensions.gutterXs),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: AppTypography.bodySm.copyWith(color: AppColors.outline),
+            style: AppTypography.bodySm.copyWith(color: context.colors.outline),
           ),
           const SizedBox(height: AppDimensions.gutterMd),
           TextButton(
@@ -609,7 +633,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 context.read<ProductCubit>().loadProducts(forceRefresh: true),
             child: Text(
               'Try again',
-              style: AppTypography.labelMd.copyWith(color: AppColors.primary),
+              style: AppTypography.labelMd.copyWith(
+                color: context.colors.primary,
+              ),
             ),
           ),
         ],
@@ -625,28 +651,28 @@ class _HomeScreenState extends State<HomeScreen> {
         horizontal: AppDimensions.gutterLg,
       ),
       decoration: BoxDecoration(
-        color: AppColors.surfaceContainerLow,
+        color: context.colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
         border: Border.all(
-          color: AppColors.outlineVariant.withValues(alpha: 0.5),
+          color: context.colors.outlineVariant.withValues(alpha: 0.5),
         ),
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 36, color: AppColors.outline),
+          Icon(icon, size: 36, color: context.colors.outline),
           const SizedBox(height: AppDimensions.gutterSm),
           Text(
             'No products available',
             style: AppTypography.titleMd.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: context.colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: AppDimensions.gutterXs),
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: AppTypography.bodySm.copyWith(color: AppColors.outline),
+            style: AppTypography.bodySm.copyWith(color: context.colors.outline),
           ),
         ],
       ),

@@ -9,8 +9,8 @@ class CustomerRepository {
   final FirebaseAuth _auth;
 
   CustomerRepository({FirebaseFirestore? firestore, FirebaseAuth? auth})
-      : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   String get _uid {
     final uid = _auth.currentUser?.uid;
@@ -80,9 +80,7 @@ class CustomerRepository {
   }
 
   Future<void> updateProfileFields({String? fullName, String? email}) async {
-    final data = <String, dynamic>{
-      'updatedAt': FieldValue.serverTimestamp(),
-    };
+    final data = <String, dynamic>{'updatedAt': FieldValue.serverTimestamp()};
     if (fullName != null) data['fullName'] = fullName.trim();
     if (email != null) data['email'] = email.trim();
     if (data.length == 1) return;

@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../logic/cubits/product/product_cubit.dart';
 import '../../widgets/product_card.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  final String? initialCategory;
+
+  const SearchScreen({super.key, this.initialCategory});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -22,7 +24,41 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<ProductCubit>().loadProducts();
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    final cubit = context.read<ProductCubit>();
+    await cubit.loadProducts();
+    if (!mounted) return;
+
+    final category = widget.initialCategory?.trim();
+    if (category != null && category.isNotEmpty) {
+      if (_searchController.text.isNotEmpty) {
+        _searchController.clear();
+        setState(() {
+          _searchQuery = '';
+        });
+      }
+      cubit.applyCategory(category, resetOtherFilters: true);
+      return;
+    }
+
+    final state = cubit.state;
+    if (state is ProductLoaded && state.searchQuery.isNotEmpty) {
+      _searchController.text = state.searchQuery;
+      setState(() {
+        _searchQuery = state.searchQuery;
+      });
+    }
+  }
+
+  void _clearAllFilters() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+    });
+    context.read<ProductCubit>().clearFilters();
   }
 
   @override
@@ -34,7 +70,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -69,9 +105,9 @@ class _SearchScreenState extends State<SearchScreen> {
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_rounded,
-              color: AppColors.onSurface,
+              color: context.colors.onSurface,
             ),
             onPressed: () {
               if (context.canPop()) {
@@ -88,16 +124,16 @@ class _SearchScreenState extends State<SearchScreen> {
                 vertical: AppDimensions.gutterXs,
               ),
               decoration: BoxDecoration(
-                color: AppColors.surfaceContainerLow,
-                border: Border.all(color: AppColors.outlineVariant),
+                color: context.colors.surfaceContainerLow,
+                border: Border.all(color: context.colors.outlineVariant),
                 borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.search_rounded,
                     size: 20,
-                    color: AppColors.outline,
+                    color: context.colors.outline,
                   ),
                   const SizedBox(width: AppDimensions.gutterSm),
                   Expanded(
@@ -113,7 +149,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       decoration: InputDecoration(
                         hintText: 'Search sneakers, brands...',
                         hintStyle: AppTypography.bodyMd.copyWith(
-                          color: AppColors.outline,
+                          color: context.colors.outline,
                         ),
                         border: InputBorder.none,
                         isDense: true,
@@ -129,10 +165,10 @@ class _SearchScreenState extends State<SearchScreen> {
                         });
                         context.read<ProductCubit>().searchProducts('');
                       },
-                      child: const Icon(
+                      child: Icon(
                         Icons.close_rounded,
                         size: 18,
-                        color: AppColors.outline,
+                        color: context.colors.outline,
                       ),
                     ),
                 ],
@@ -146,9 +182,20 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _buildFilters(ProductState state) {
     final loaded = state is ProductLoaded ? state : null;
+    final sortOptions = ProductSortOption.values;
+    final selectedSort = loaded?.sortOption ?? ProductSortOption.recommended;
 
     return Column(
       children: [
+        _buildFilterRow(
+          label: 'Category',
+          values: loaded?.availableCategories ?? ProductCategories.options,
+          selected: loaded?.selectedCategory ?? ProductLoaded.all,
+          onSelected: (value) {
+            context.read<ProductCubit>().selectCategory(value);
+          },
+        ),
+        const SizedBox(height: AppDimensions.gutterSm),
         _buildFilterRow(
           label: 'Brand',
           values: loaded?.availableBrands ?? const [ProductLoaded.all],
@@ -176,6 +223,39 @@ class _SearchScreenState extends State<SearchScreen> {
             context.read<ProductCubit>().filterBySilhouette(value);
           },
         ),
+        const SizedBox(height: AppDimensions.gutterSm),
+        _buildFilterRow(
+          label: 'Sort',
+          values: sortOptions.map((option) => option.label).toList(),
+          selected: selectedSort.label,
+          onSelected: (value) {
+            final option = sortOptions.firstWhere(
+              (option) => option.label == value,
+              orElse: () => ProductSortOption.recommended,
+            );
+            context.read<ProductCubit>().setSortOption(option);
+          },
+        ),
+        if (loaded != null && (loaded.hasActiveFilters || loaded.hasCustomSort))
+          Padding(
+            padding: const EdgeInsets.only(
+              left: AppDimensions.pageMargin,
+              right: AppDimensions.pageMargin,
+              top: AppDimensions.gutterSm,
+            ),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: GestureDetector(
+                onTap: _clearAllFilters,
+                child: Text(
+                  'Clear all',
+                  style: AppTypography.labelMd.copyWith(
+                    color: context.colors.primary,
+                  ),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -198,7 +278,7 @@ class _SearchScreenState extends State<SearchScreen> {
           child: Text(
             label,
             style: AppTypography.labelSm.copyWith(
-              color: AppColors.onSurfaceVariant,
+              color: context.colors.onSurfaceVariant,
             ),
           ),
         ),
@@ -224,11 +304,11 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppColors.primary
-                        : AppColors.surfaceContainerLow,
+                        ? context.colors.primary
+                        : context.colors.surfaceContainerLow,
                     border: isSelected
                         ? null
-                        : Border.all(color: AppColors.outlineVariant),
+                        : Border.all(color: context.colors.outlineVariant),
                     borderRadius: BorderRadius.circular(
                       AppDimensions.radiusFull,
                     ),
@@ -238,8 +318,8 @@ class _SearchScreenState extends State<SearchScreen> {
                       labelFor?.call(value) ?? value,
                       style: AppTypography.labelMd.copyWith(
                         color: isSelected
-                            ? AppColors.onPrimary
-                            : AppColors.onSurface,
+                            ? context.colors.onPrimary
+                            : context.colors.onSurface,
                       ),
                     ),
                   ),
@@ -254,8 +334,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _buildResults(ProductState state) {
     if (state is ProductLoading || state is ProductInitial) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
+      return Center(
+        child: CircularProgressIndicator(color: context.colors.primary),
       );
     }
 
@@ -264,7 +344,7 @@ class _SearchScreenState extends State<SearchScreen> {
         icon: Icons.cloud_off_outlined,
         title: 'Unable to load sneakers',
         message: state.message,
-        iconColor: AppColors.error,
+        iconColor: context.colors.error,
         showRetry: true,
       );
     }
@@ -315,9 +395,10 @@ class _SearchScreenState extends State<SearchScreen> {
     required IconData icon,
     required String title,
     required String message,
-    Color iconColor = AppColors.outline,
+    Color? iconColor,
     bool showRetry = false,
   }) {
+    final resolvedIconColor = iconColor ?? context.colors.outline;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -326,7 +407,7 @@ class _SearchScreenState extends State<SearchScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 48, color: iconColor),
+            Icon(icon, size: 48, color: resolvedIconColor),
             const SizedBox(height: AppDimensions.gutterMd),
             Text(
               title,
@@ -338,7 +419,7 @@ class _SearchScreenState extends State<SearchScreen> {
               message,
               textAlign: TextAlign.center,
               style: AppTypography.bodySm.copyWith(
-                color: AppColors.onSurfaceVariant,
+                color: context.colors.onSurfaceVariant,
               ),
             ),
             if (showRetry) ...[
@@ -350,7 +431,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 child: Text(
                   'Try again',
                   style: AppTypography.labelMd.copyWith(
-                    color: AppColors.primary,
+                    color: context.colors.primary,
                   ),
                 ),
               ),

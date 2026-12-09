@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 import 'delivery_address_model.dart';
 
@@ -22,14 +22,14 @@ class OrderItemRecord {
   });
 
   Map<String, dynamic> toMap() => {
-        'productId': productId,
-        'productName': productName,
-        'productImage': productImage,
-        'selectedSize': selectedSize,
-        'unitPrice': unitPrice,
-        'quantity': quantity,
-        'itemTotal': itemTotal,
-      };
+    'productId': productId,
+    'productName': productName,
+    'productImage': productImage,
+    'selectedSize': selectedSize,
+    'unitPrice': unitPrice,
+    'quantity': quantity,
+    'itemTotal': itemTotal,
+  };
 
   factory OrderItemRecord.fromMap(Map<String, dynamic> map) {
     double d(dynamic v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
@@ -93,24 +93,24 @@ class OrderRecordModel {
   }
 
   Map<String, dynamic> toFirestoreMap() => {
-        'orderId': orderId,
-        'userId': userId,
-        'status': status,
-        'items': items.map((e) => e.toMap()).toList(),
-        'subtotal': subtotal,
-        'deliveryFee': deliveryFee,
-        'totalAmount': totalAmount,
-        'phoneNumber': phoneNumber,
-        'deliveryAddress': deliveryAddress?.toJson(),
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'orderId': orderId,
+    'userId': userId,
+    'status': status,
+    'items': items.map((e) => e.toMap()).toList(),
+    'subtotal': subtotal,
+    'deliveryFee': deliveryFee,
+    'totalAmount': totalAmount,
+    'phoneNumber': phoneNumber,
+    'deliveryAddress': deliveryAddress?.toJson(),
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   Map<String, dynamic> toDisplayMap() => {
-        ...toFirestoreMap(),
-        'id': orderId,
-        'syncStatus': syncStatus,
-      };
+    ...toFirestoreMap(),
+    'id': orderId,
+    'syncStatus': syncStatus,
+  };
 
   static DeliveryAddressModel? _addr(dynamic v) {
     if (v is Map) {
@@ -120,7 +120,9 @@ class OrderRecordModel {
       try {
         final decoded = jsonDecode(v);
         if (decoded is Map) {
-          return DeliveryAddressModel.fromJson(Map<String, dynamic>.from(decoded));
+          return DeliveryAddressModel.fromJson(
+            Map<String, dynamic>.from(decoded),
+          );
         }
       } catch (_) {}
     }
@@ -138,10 +140,16 @@ class OrderRecordModel {
     return DateTime.now();
   }
 
-  factory OrderRecordModel.fromMap(Map<String, dynamic> map, {String? fallbackId}) {
+  factory OrderRecordModel.fromMap(
+    Map<String, dynamic> map, {
+    String? fallbackId,
+  }) {
     final itemsRaw = map['items'];
     final items = itemsRaw is List
-        ? itemsRaw.whereType<Map>().map((e) => OrderItemRecord.fromMap(Map<String, dynamic>.from(e))).toList()
+        ? itemsRaw
+              .whereType<Map>()
+              .map((e) => OrderItemRecord.fromMap(Map<String, dynamic>.from(e)))
+              .toList()
         : <OrderItemRecord>[];
     double d(dynamic v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
     return OrderRecordModel(

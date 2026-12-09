@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../logic/cubits/auth/auth_cubit.dart';
@@ -104,7 +104,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         final isLoading = state is AuthLoading;
 
         return Scaffold(
-          backgroundColor: AppColors.surface,
+          backgroundColor: context.colors.surface,
           body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(
@@ -125,7 +125,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Text(
                     'Join Shot it for exclusive sneaker drops.',
                     style: AppTypography.bodyMd.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                      color: context.colors.onSurfaceVariant,
                     ),
                   ),
 
@@ -139,8 +139,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: AppDimensions.gutterXs),
                       Container(
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLow,
-                          border: Border.all(color: AppColors.outlineVariant),
+                          color: context.colors.surfaceContainerLow,
+                          border: Border.all(
+                            color: context.colors.outlineVariant,
+                          ),
                           borderRadius: BorderRadius.circular(
                             AppDimensions.radiusDefault,
                           ),
@@ -152,15 +154,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           controller: _nameController,
                           style: AppTypography.bodyMd,
                           decoration: InputDecoration(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.person_outline_rounded,
                               size: 20,
-                              color: AppColors.onSurfaceVariant,
+                              color: context.colors.onSurfaceVariant,
                             ),
                             border: InputBorder.none,
                             hintText: 'Jordan Mercer',
                             hintStyle: AppTypography.bodyMd.copyWith(
-                              color: AppColors.onSurfaceVariant.withValues(
+                              color: context.colors.onSurfaceVariant.withValues(
                                 alpha: 0.7,
                               ),
                             ),
@@ -180,8 +182,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: AppDimensions.gutterXs),
                       Container(
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLow,
-                          border: Border.all(color: AppColors.outlineVariant),
+                          color: context.colors.surfaceContainerLow,
+                          border: Border.all(
+                            color: context.colors.outlineVariant,
+                          ),
                           borderRadius: BorderRadius.circular(
                             AppDimensions.radiusDefault,
                           ),
@@ -194,15 +198,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           keyboardType: TextInputType.emailAddress,
                           style: AppTypography.bodyMd,
                           decoration: InputDecoration(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.mail_outline_rounded,
                               size: 20,
-                              color: AppColors.onSurfaceVariant,
+                              color: context.colors.onSurfaceVariant,
                             ),
                             border: InputBorder.none,
                             hintText: 'jordan@shotit.store',
                             hintStyle: AppTypography.bodyMd.copyWith(
-                              color: AppColors.onSurfaceVariant.withValues(
+                              color: context.colors.onSurfaceVariant.withValues(
                                 alpha: 0.7,
                               ),
                             ),
@@ -222,8 +226,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: AppDimensions.gutterXs),
                       Container(
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLow,
-                          border: Border.all(color: AppColors.outlineVariant),
+                          color: context.colors.surfaceContainerLow,
+                          border: Border.all(
+                            color: context.colors.outlineVariant,
+                          ),
                           borderRadius: BorderRadius.circular(
                             AppDimensions.radiusDefault,
                           ),
@@ -236,10 +242,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           obscureText: _obscurePassword,
                           style: AppTypography.bodyMd,
                           decoration: InputDecoration(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.lock_outline_rounded,
                               size: 20,
-                              color: AppColors.onSurfaceVariant,
+                              color: context.colors.onSurfaceVariant,
                             ),
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -247,7 +253,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     ? Icons.visibility_off_outlined
                                     : Icons.visibility_outlined,
                                 size: 20,
-                                color: AppColors.onSurfaceVariant,
+                                color: context.colors.onSurfaceVariant,
                               ),
                               onPressed: () {
                                 setState(() {
@@ -258,7 +264,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             border: InputBorder.none,
                             hintText: 'Create a password',
                             hintStyle: AppTypography.bodyMd.copyWith(
-                              color: AppColors.onSurfaceVariant.withValues(
+                              color: context.colors.onSurfaceVariant.withValues(
                                 alpha: 0.7,
                               ),
                             ),
@@ -278,8 +284,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       const SizedBox(height: AppDimensions.gutterXs),
                       Container(
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceContainerLow,
-                          border: Border.all(color: AppColors.outlineVariant),
+                          color: context.colors.surfaceContainerLow,
+                          border: Border.all(
+                            color: context.colors.outlineVariant,
+                          ),
                           borderRadius: BorderRadius.circular(
                             AppDimensions.radiusDefault,
                           ),
@@ -292,10 +300,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           obscureText: _obscureConfirmPassword,
                           style: AppTypography.bodyMd,
                           decoration: InputDecoration(
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.lock_outline_rounded,
                               size: 20,
-                              color: AppColors.onSurfaceVariant,
+                              color: context.colors.onSurfaceVariant,
                             ),
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -303,7 +311,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     ? Icons.visibility_off_outlined
                                     : Icons.visibility_outlined,
                                 size: 20,
-                                color: AppColors.onSurfaceVariant,
+                                color: context.colors.onSurfaceVariant,
                               ),
                               onPressed: () {
                                 setState(() {
@@ -315,7 +323,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             border: InputBorder.none,
                             hintText: 'Re-enter your password',
                             hintStyle: AppTypography.bodyMd.copyWith(
-                              color: AppColors.onSurfaceVariant.withValues(
+                              color: context.colors.onSurfaceVariant.withValues(
                                 alpha: 0.7,
                               ),
                             ),
@@ -333,7 +341,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     children: [
                       Checkbox(
                         value: _agreeTerms,
-                        activeColor: AppColors.primary,
+                        activeColor: context.colors.primary,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
                             AppDimensions.radiusSm,
@@ -351,14 +359,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: RichText(
                             text: TextSpan(
                               style: AppTypography.bodySm.copyWith(
-                                color: AppColors.onSurfaceVariant,
+                                color: context.colors.onSurfaceVariant,
                               ),
                               children: [
                                 const TextSpan(text: 'I agree to the '),
                                 TextSpan(
                                   text: 'Terms & Conditions',
                                   style: TextStyle(
-                                    color: AppColors.primary,
+                                    color: context.colors.primary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -366,7 +374,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 TextSpan(
                                   text: 'Privacy Policy',
                                   style: TextStyle(
-                                    color: AppColors.primary,
+                                    color: context.colors.primary,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -389,7 +397,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ? _handleRegister
                           : null,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: context.colors.primary,
                         padding: const EdgeInsets.symmetric(
                           vertical: AppDimensions.gutterMd,
                         ),
@@ -401,20 +409,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         elevation: 0,
                       ),
                       child: isLoading
-                          ? const SizedBox(
+                          ? SizedBox(
                               height: 20,
                               width: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
                                 valueColor: AlwaysStoppedAnimation<Color>(
-                                  AppColors.onPrimary,
+                                  context.colors.onPrimary,
                                 ),
                               ),
                             )
                           : Text(
                               'Create Account',
                               style: AppTypography.labelLg.copyWith(
-                                color: AppColors.onPrimary,
+                                color: context.colors.onPrimary,
                               ),
                             ),
                     ),
@@ -429,7 +437,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       Text(
                         'Already have an account? ',
                         style: AppTypography.bodyMd.copyWith(
-                          color: AppColors.onSurfaceVariant,
+                          color: context.colors.onSurfaceVariant,
                         ),
                       ),
                       GestureDetector(
@@ -437,7 +445,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         child: Text(
                           'Sign In',
                           style: AppTypography.labelLg.copyWith(
-                            color: AppColors.primary,
+                            color: context.colors.primary,
                           ),
                         ),
                       ),

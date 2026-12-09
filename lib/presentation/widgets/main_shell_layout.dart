@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
 import '../../core/constants/app_typography.dart';
+import '../../core/theme/app_palette.dart';
 
 class MainShellLayout extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
@@ -13,13 +13,13 @@ class MainShellLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       body: navigationShell,
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
+        decoration: BoxDecoration(
+          color: context.colors.surface,
           border: Border(
-            top: BorderSide(color: AppColors.outlineVariant, width: 1.0),
+            top: BorderSide(color: context.colors.outlineVariant, width: 1.0),
           ),
           boxShadow: AppDimensions.bottomNavShadow,
         ),
@@ -32,14 +32,22 @@ class MainShellLayout extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNavItem(0, 'Home', Icons.home_rounded, Icons.home_outlined),
               _buildNavItem(
+                context,
+                0,
+                'Home',
+                Icons.home_rounded,
+                Icons.home_outlined,
+              ),
+              _buildNavItem(
+                context,
                 1,
                 'Explore',
                 Icons.grid_view_rounded,
                 Icons.grid_view_outlined,
               ),
               _buildNavItem(
+                context,
                 2,
                 'Profile',
                 Icons.person_rounded,
@@ -53,13 +61,16 @@ class MainShellLayout extends StatelessWidget {
   }
 
   Widget _buildNavItem(
+    BuildContext context,
     int index,
     String label,
     IconData activeIcon,
     IconData inactiveIcon,
   ) {
     final bool isSelected = navigationShell.currentIndex == index;
-    final color = isSelected ? AppColors.primary : AppColors.onSurfaceVariant;
+    final color = isSelected
+        ? context.colors.primary
+        : context.colors.onSurfaceVariant;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

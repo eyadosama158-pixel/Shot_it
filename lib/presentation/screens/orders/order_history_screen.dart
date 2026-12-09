@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../data/models/order_record_model.dart';
@@ -33,15 +33,12 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.colors.surface,
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.colors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.onSurface,
-          ),
+          icon: Icon(Icons.arrow_back_rounded, color: context.colors.onSurface),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -92,12 +89,12 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(AppDimensions.gutterMd),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceContainerLow,
+                        color: context.colors.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(
                           AppDimensions.radiusMd,
                         ),
                         border: Border.all(
-                          color: AppColors.outlineVariant.withValues(
+                          color: context.colors.outlineVariant.withValues(
                             alpha: 0.5,
                           ),
                         ),
@@ -108,12 +105,14 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withValues(alpha: 0.1),
+                              color: context.colors.primary.withValues(
+                                alpha: 0.1,
+                              ),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.receipt_long_rounded,
-                              color: AppColors.primary,
+                              color: context.colors.primary,
                               size: 20,
                             ),
                           ),
@@ -137,8 +136,8 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                                   ].join(' • '),
                                   style: AppTypography.bodySm.copyWith(
                                     color: pending
-                                        ? AppColors.error
-                                        : AppColors.onSurfaceVariant,
+                                        ? context.colors.error
+                                        : context.colors.onSurfaceVariant,
                                   ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
@@ -147,7 +146,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                                 Text(
                                   itemSummary,
                                   style: AppTypography.bodySm.copyWith(
-                                    color: AppColors.onSurfaceVariant,
+                                    color: context.colors.onSurfaceVariant,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
@@ -159,14 +158,14 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                           Text(
                             '\$${order.totalAmount.toStringAsFixed(2)}',
                             style: AppTypography.titleMd.copyWith(
-                              color: AppColors.primary,
+                              color: context.colors.primary,
                             ),
                           ),
                           const SizedBox(width: 4),
-                          const Icon(
+                          Icon(
                             Icons.arrow_forward_ios_rounded,
                             size: 16,
-                            color: AppColors.outline,
+                            color: context.colors.outline,
                           ),
                         ],
                       ),
@@ -191,14 +190,14 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
             Container(
               width: 88,
               height: 88,
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceContainerLow,
+              decoration: BoxDecoration(
+                color: context.colors.surfaceContainerLow,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.receipt_long_outlined,
                 size: 40,
-                color: AppColors.outline,
+                color: context.colors.outline,
               ),
             ),
             const SizedBox(height: AppDimensions.gutterLg),
@@ -208,14 +207,14 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
               'When you place an order, it will appear here.',
               textAlign: TextAlign.center,
               style: AppTypography.bodySm.copyWith(
-                color: AppColors.onSurfaceVariant,
+                color: context.colors.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: AppDimensions.gutterXl),
             ElevatedButton(
               onPressed: () => context.go('/home'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.colors.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                 ),
@@ -223,7 +222,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
               child: Text(
                 'Continue Shopping',
                 style: AppTypography.labelLg.copyWith(
-                  color: AppColors.onPrimary,
+                  color: context.colors.onPrimary,
                 ),
               ),
             ),
