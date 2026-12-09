@@ -242,10 +242,7 @@ class ShoppingCartScreen extends StatelessWidget {
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
-                                onPressed: () => context.push(
-                                  '/checkout',
-                                  extra: cart.total,
-                                ),
+                                onPressed: () => context.push('/checkout'),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primary,
                                   padding: const EdgeInsets.symmetric(

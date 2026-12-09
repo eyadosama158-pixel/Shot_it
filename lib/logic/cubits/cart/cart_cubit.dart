@@ -1,6 +1,7 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
+﻿import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../data/models/product_model.dart';
+import '../../../data/repositories/cart_repository.dart';
 
 class CartItem {
   final ProductModel product;
@@ -46,13 +47,28 @@ class CartState {
 }
 
 class CartCubit extends Cubit<CartState> {
-  CartCubit() : super(const CartState());
+  final CartRepository _repository;
 
-  void addItem({
+  CartCubit(this._repository) : super(const CartState());
+
+  Future<void> loadForCurrentUser() async {
+    final items = await _repository.loadForCurrentUser();
+    emit(state.copyWith(items: items));
+  }
+
+  void clearInMemoryOnly() {
+    emit(const CartState());
+  }
+
+  Future<void> _persist() async {
+    await _repository.saveForCurrentUser(state.items);
+  }
+
+  Future<void> addItem({
     required ProductModel product,
     required String size,
     int quantity = 1,
-  }) {
+  }) async {
     if (quantity <= 0) return;
 
     final updated = List<CartItem>.from(state.items);
@@ -69,9 +85,10 @@ class CartCubit extends Cubit<CartState> {
     }
 
     emit(state.copyWith(items: updated));
+    await _persist();
   }
 
-  void incrementItem(int index) {
+  Future<void> incrementItem(int index) async {
     if (index < 0 || index >= state.items.length) return;
 
     final updated = List<CartItem>.from(state.items);
@@ -79,9 +96,10 @@ class CartCubit extends Cubit<CartState> {
       quantity: updated[index].quantity + 1,
     );
     emit(state.copyWith(items: updated));
+    await _persist();
   }
 
-  void decrementItem(int index) {
+  Future<void> decrementItem(int index) async {
     if (index < 0 || index >= state.items.length) return;
 
     final current = state.items[index];
@@ -90,14 +108,19 @@ class CartCubit extends Cubit<CartState> {
     final updated = List<CartItem>.from(state.items);
     updated[index] = current.copyWith(quantity: current.quantity - 1);
     emit(state.copyWith(items: updated));
+    await _persist();
   }
 
-  void removeItem(int index) {
+  Future<void> removeItem(int index) async {
     if (index < 0 || index >= state.items.length) return;
 
     final updated = List<CartItem>.from(state.items)..removeAt(index);
     emit(state.copyWith(items: updated));
+    await _persist();
   }
 
-  void clear() => emit(const CartState());
+  Future<void> clear() async {
+    emit(const CartState());
+    await _repository.clearForCurrentUser();
+  }
 }

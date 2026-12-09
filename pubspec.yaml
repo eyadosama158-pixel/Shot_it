@@ -16,17 +16,22 @@ dependencies:
   go_router: ^14.8.1
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
   dio: ^5.11.1
   cached_network_image: ^4.1.1
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
   geolocator: ^14.2.0
   geocoding: ^5.0.1
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  build_runner: ^2.4.13
+  hive_generator: ^2.0.1
 
 flutter:
   uses-material-design: true

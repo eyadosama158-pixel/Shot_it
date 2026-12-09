@@ -27,6 +27,7 @@ import 'package:shot_it/presentation/screens/search/search_screen.dart';
 import 'package:shot_it/presentation/screens/cart/shopping_cart_screen.dart';
 import 'package:shot_it/presentation/screens/checkout/checkout_screen.dart';
 import 'package:shot_it/presentation/screens/checkout/order_details_screen.dart';
+import 'package:shot_it/presentation/screens/orders/order_history_screen.dart';
 import 'package:shot_it/presentation/screens/profile/profile_screen.dart';
 import 'package:shot_it/presentation/screens/product_details/product_details_screen.dart';
 import 'package:shot_it/presentation/widgets/main_shell_layout.dart';
@@ -209,17 +210,20 @@ final GoRouter appRouter = GoRouter(
       path: '/checkout',
       name: 'checkout',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) {
-        final total = (state.extra as double?) ?? 325.00;
-        return CheckoutScreen(totalAmount: total);
-      },
+      builder: (context, state) => const CheckoutScreen(),
+    ),
+    GoRoute(
+      path: '/order-history',
+      name: 'orderHistory',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const OrderHistoryScreen(),
     ),
     GoRoute(
       path: '/order/:id',
       name: 'orderDetails',
       parentNavigatorKey: _rootNavigatorKey,
       builder: (context, state) {
-        final orderId = state.pathParameters['id'] ?? 'ORD-000';
+        final orderId = state.pathParameters['id'] ?? '';
         final orderData = state.extra as Map<String, dynamic>?;
 
         return OrderDetailsScreen(orderId: orderId, orderData: orderData);

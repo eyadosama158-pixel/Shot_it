@@ -1,49 +1,118 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
-import '../../widgets/product_image_placeholder.dart';
+import '../../../data/models/order_record_model.dart';
+import '../../../data/repositories/order_repository.dart';
 
-class OrderDetailsScreen extends StatelessWidget {
+class OrderDetailsScreen extends StatefulWidget {
   final String orderId;
   final Map<String, dynamic>? orderData;
 
   const OrderDetailsScreen({super.key, required this.orderId, this.orderData});
 
   @override
-  Widget build(BuildContext context) {
-    final status = orderData?['status'] ?? 'Delivered';
-    final total = orderData?['total'] ?? 325.00;
-    final address =
-        orderData?['address'] ?? '742 Evergreen Terrace, Springfield';
-    final phone = orderData?['phone'] as String? ?? '+1 (555) 019-2834';
-    final deliveryData = orderData?['deliveryAddress'];
-    final unitLine = _unitLine(deliveryData);
-    final instructions = _instructions(deliveryData);
+  State<OrderDetailsScreen> createState() => _OrderDetailsScreenState();
+}
 
+class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
+  late Future<OrderRecordModel?> _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+  }
+
+  Future<OrderRecordModel?> _load() async {
+    final extra = widget.orderData;
+    if (extra != null) {
+      try {
+        return OrderRecordModel.fromMap(extra, fallbackId: widget.orderId);
+      } catch (_) {}
+    }
+    return context.read<OrderRepository>().getOrderById(widget.orderId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<OrderRecordModel?>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Scaffold(
+            backgroundColor: AppColors.surface,
+            appBar: _appBar(context),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+        final order = snapshot.data;
+        if (order == null) {
+          return Scaffold(
+            backgroundColor: AppColors.surface,
+            appBar: _appBar(context),
+            body: SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppDimensions.pageMargin),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.receipt_long_outlined,
+                        size: 40,
+                        color: AppColors.outline,
+                      ),
+                      const SizedBox(height: AppDimensions.gutterMd),
+                      Text('Order not found', style: AppTypography.headlineSm),
+                      const SizedBox(height: AppDimensions.gutterXs),
+                      Text(
+                        'This order could not be loaded.',
+                        style: AppTypography.bodySm.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        return _scaffold(context, order);
+      },
+    );
+  }
+
+  PreferredSizeWidget _appBar(BuildContext context) {
+    return AppBar(
+      backgroundColor: AppColors.surface,
+      elevation: 0,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_rounded, color: AppColors.onSurface),
+        onPressed: () {
+          if (context.canPop()) {
+            context.pop();
+          } else {
+            context.go('/home');
+          }
+        },
+      ),
+      title: Text('Order Details', style: AppTypography.headlineSm),
+      centerTitle: true,
+    );
+  }
+
+  Widget _scaffold(BuildContext context, OrderRecordModel order) {
+    final address = order.deliveryAddress;
+    final pending = order.syncStatus != 'synced';
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.onSurface,
-          ),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/home');
-            }
-          },
-        ),
-        title: Text('Order Details', style: AppTypography.headlineSm),
-        centerTitle: true,
-      ),
+      appBar: _appBar(context),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(
@@ -53,7 +122,6 @@ class OrderDetailsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Order Status Banner
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppDimensions.gutterLg),
@@ -70,7 +138,12 @@ class OrderDetailsScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Order ID: $orderId', style: AppTypography.monoSm),
+                        Expanded(
+                          child: Text(
+                            'Order ID: ${order.orderId}',
+                            style: AppTypography.monoSm,
+                          ),
+                        ),
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppDimensions.gutterSm,
@@ -83,7 +156,7 @@ class OrderDetailsScreen extends StatelessWidget {
                             ),
                           ),
                           child: Text(
-                            status as String,
+                            order.status,
                             style: AppTypography.labelSm.copyWith(
                               color: AppColors.onPrimary,
                             ),
@@ -93,49 +166,82 @@ class OrderDetailsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppDimensions.gutterSm),
                     Text(
-                      'Expected delivery in 2-3 business days',
+                      _formatDate(order.createdAt),
                       style: AppTypography.bodySm.copyWith(
                         color: AppColors.onSurfaceVariant,
                       ),
                     ),
+                    if (pending) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Cloud sync pending',
+                        style: AppTypography.bodySm.copyWith(
+                          color: AppColors.error,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
               const SizedBox(height: AppDimensions.gutterXl),
-
-              // Ordered Sneaker Items
               Text('Ordered Items', style: AppTypography.titleLg),
               const SizedBox(height: AppDimensions.gutterSm),
-              _buildSneakerOrderItem(
-                name: 'Aero Pulse X1',
-                brand: 'Nike',
-                size: '9',
-                price: 165.00,
-                qty: 1,
-              ),
-              const SizedBox(height: AppDimensions.gutterSm),
-              _buildSneakerOrderItem(
-                name: 'Court Glide Pro',
-                brand: 'Adidas',
-                size: '8.5',
-                price: 148.00,
-                qty: 1,
-              ),
-              const SizedBox(height: AppDimensions.gutterXl),
-
-              // Delivery Information
-              Text('Delivery Address', style: AppTypography.titleLg),
-              const SizedBox(height: AppDimensions.gutterSm),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(AppDimensions.gutterMd),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                  border: Border.all(
-                    color: AppColors.outlineVariant.withValues(alpha: 0.5),
+              ...order.items.map(
+                (item) => Padding(
+                  padding: const EdgeInsets.only(
+                    bottom: AppDimensions.gutterSm,
+                  ),
+                  child: _infoCard(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.productName,
+                                style: AppTypography.titleMd,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                [
+                                  if (item.selectedSize.isNotEmpty)
+                                    'Size: US ${item.selectedSize}',
+                                  'Qty: ${item.quantity}',
+                                  'Unit: \$${item.unitPrice.toStringAsFixed(2)}',
+                                ].join(' • '),
+                                style: AppTypography.bodySm.copyWith(
+                                  color: AppColors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Text(
+                          '\$${item.itemTotal.toStringAsFixed(2)}',
+                          style: AppTypography.titleMd.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
+              ),
+              if (order.items.isEmpty)
+                _infoCard(
+                  child: Text(
+                    'No item details available for this order.',
+                    style: AppTypography.bodySm.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+
+              const SizedBox(height: AppDimensions.gutterLg),
+              Text('Delivery Address', style: AppTypography.titleLg),
+              const SizedBox(height: AppDimensions.gutterSm),
+              _infoCard(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -149,83 +255,67 @@ class OrderDetailsScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Jordan Mercer', style: AppTypography.titleMd),
-                          const SizedBox(height: 2),
                           Text(
-                            address as String,
-                            style: AppTypography.bodySm.copyWith(
-                              color: AppColors.onSurfaceVariant,
-                            ),
+                            address?.fullAddress.isNotEmpty == true
+                                ? address!.fullAddress
+                                : 'No delivery address available.',
+                            style: AppTypography.bodySm,
                           ),
-                          if (unitLine.isNotEmpty) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              unitLine,
-                              style: AppTypography.bodySm.copyWith(
-                                color: AppColors.onSurfaceVariant,
+                          if ((address?.unitDetailsLine ?? '').isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                address!.unitDetailsLine,
+                                style: AppTypography.bodySm.copyWith(
+                                  color: AppColors.onSurfaceVariant,
+                                ),
                               ),
                             ),
-                          ],
-                          if (instructions.isNotEmpty) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              instructions,
-                              style: AppTypography.bodySm.copyWith(
-                                color: AppColors.onSurfaceVariant,
+                          if ((address?.deliveryInstructions ?? '')
+                              .trim()
+                              .isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                address!.deliveryInstructions!,
+                                style: AppTypography.bodySm.copyWith(
+                                  color: AppColors.onSurfaceVariant,
+                                ),
                               ),
                             ),
-                          ],
-                          const SizedBox(height: 2),
-                          Text(
-                            phone,
-                            style: AppTypography.bodySm.copyWith(
-                              color: AppColors.onSurfaceVariant,
+                          if (order.phoneNumber.trim().isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                order.phoneNumber,
+                                style: AppTypography.bodySm.copyWith(
+                                  color: AppColors.onSurfaceVariant,
+                                ),
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: AppDimensions.gutterXl),
 
-              // Payment Summary
+              const SizedBox(height: AppDimensions.gutterXl),
               Text('Payment Summary', style: AppTypography.titleLg),
               const SizedBox(height: AppDimensions.gutterSm),
-              Container(
-                padding: const EdgeInsets.all(AppDimensions.gutterMd),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                  border: Border.all(
-                    color: AppColors.outlineVariant.withValues(alpha: 0.5),
-                  ),
-                ),
+              _infoCard(
                 child: Column(
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('Subtotal', style: AppTypography.bodyMd),
-                        Text('\$313.00', style: AppTypography.titleMd),
-                      ],
-                    ),
+                    _row('Subtotal', order.subtotal),
                     const SizedBox(height: AppDimensions.gutterXs),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('Delivery', style: AppTypography.bodyMd),
-                        Text('\$12.00', style: AppTypography.titleMd),
-                      ],
-                    ),
+                    _row('Delivery', order.deliveryFee),
                     const Divider(color: AppColors.outlineVariant),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text('Total Amount', style: AppTypography.titleLg),
                         Text(
-                          '\$${(total as double).toStringAsFixed(2)}',
+                          '\$${order.totalAmount.toStringAsFixed(2)}',
                           style: AppTypography.headlineMd.copyWith(
                             color: AppColors.primary,
                           ),
@@ -236,8 +326,6 @@ class OrderDetailsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppDimensions.section),
-
-              // Return Home CTA
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -269,14 +357,19 @@ class OrderDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSneakerOrderItem({
-    required String name,
-    required String brand,
-    required String size,
-    required double price,
-    required int qty,
-  }) {
+  Widget _row(String label, double value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: AppTypography.bodyMd),
+        Text('\$${value.toStringAsFixed(2)}', style: AppTypography.titleMd),
+      ],
+    );
+  }
+
+  Widget _infoCard({required Widget child}) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(AppDimensions.gutterMd),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerLow,
@@ -285,61 +378,12 @@ class OrderDetailsScreen extends StatelessWidget {
           color: AppColors.outlineVariant.withValues(alpha: 0.5),
         ),
       ),
-      child: Row(
-        children: [
-          const ProductImagePlaceholder(
-            width: 56,
-            height: 56,
-            borderRadius: AppDimensions.radiusDefault,
-            iconSize: 26,
-          ),
-          const SizedBox(width: AppDimensions.gutterMd),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  brand,
-                  style: AppTypography.labelSm.copyWith(
-                    color: AppColors.primary,
-                  ),
-                ),
-                Text(name, style: AppTypography.titleMd),
-                Text('Size: US $size · Qty: $qty', style: AppTypography.bodySm),
-              ],
-            ),
-          ),
-          Text(
-            '\$${price.toStringAsFixed(2)}',
-            style: AppTypography.titleMd.copyWith(color: AppColors.primary),
-          ),
-        ],
-      ),
+      child: child,
     );
   }
 
-  String _unitLine(dynamic deliveryData) {
-    if (deliveryData is! Map) return '';
-    final parts = <String>[];
-    final building = _value(deliveryData['building']);
-    final apartment = _value(deliveryData['apartment']);
-    final floor = _value(deliveryData['floor']);
-    final landmark = _value(deliveryData['landmark']);
-    if (building != null) parts.add('Bldg $building');
-    if (apartment != null) parts.add('Apt $apartment');
-    if (floor != null) parts.add('Floor $floor');
-    if (landmark != null) parts.add('Near $landmark');
-    return parts.join(' · ');
-  }
-
-  String _instructions(dynamic deliveryData) {
-    if (deliveryData is! Map) return '';
-    return _value(deliveryData['deliveryInstructions']) ?? '';
-  }
-
-  String? _value(dynamic value) {
-    if (value == null) return null;
-    final text = value.toString().trim();
-    return text.isEmpty ? null : text;
+  static String _formatDate(DateTime dt) {
+    final local = dt.toLocal();
+    return '${local.year}-${local.month.toString().padLeft(2, '0')}-${local.day.toString().padLeft(2, '0')} ${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
   }
 }

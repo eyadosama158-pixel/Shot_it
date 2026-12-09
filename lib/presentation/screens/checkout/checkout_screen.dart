@@ -1,29 +1,66 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_typography.dart';
 import '../../../data/models/delivery_address_model.dart';
+import '../../../logic/cubits/cart/cart_cubit.dart';
+import '../../../logic/cubits/customer/customer_cubit.dart';
+import '../../../logic/cubits/customer/customer_state.dart';
+import '../../../logic/cubits/order/order_cubit.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final double totalAmount;
 
-  const CheckoutScreen({super.key, this.totalAmount = 325.00});
+  const CheckoutScreen({super.key, this.totalAmount = 0});
 
   @override
   State<CheckoutScreen> createState() => _CheckoutScreenState();
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  int _selectedPayment = 0; // 0: Apple/Google Pay, 1: Card, 2: Cash on Delivery
+  int _selectedPayment = 0;
   DeliveryAddressModel? _deliveryAddress;
-  final _phoneController = TextEditingController(text: '+1 (555) 019-2834');
+  final _phoneController = TextEditingController();
+  bool _prefilled = false;
+  bool _savingPhone = false;
+  bool _savingAddress = false;
+  String? _lastSyncedPhone;
+  DeliveryAddressModel? _lastSyncedAddress;
 
   @override
   void dispose() {
     _phoneController.dispose();
     super.dispose();
+  }
+
+  void _prefillFromProfile(CustomerState state) {
+    final profile = state.profile;
+    if (profile == null) return;
+
+    final phone = profile.phoneNumber?.trim();
+    if (phone != null && phone.isNotEmpty) {
+      final local = _phoneController.text.trim();
+      final canApplyPhone = local.isEmpty || local == (_lastSyncedPhone ?? '');
+      if (canApplyPhone && local != phone) {
+        _phoneController.text = phone;
+      }
+      _lastSyncedPhone = phone;
+    }
+
+    final addr = profile.deliveryAddress;
+    if (addr != null) {
+      final canApplyAddress =
+          _deliveryAddress == null || _deliveryAddress == _lastSyncedAddress;
+      if (canApplyAddress) {
+        _deliveryAddress = addr;
+      }
+      _lastSyncedAddress = addr;
+    }
+
+    _prefilled = true;
   }
 
   Future<void> _chooseDeliveryLocation() async {
@@ -35,165 +72,368 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     setState(() => _deliveryAddress = result);
   }
 
-  void _handlePlaceOrder() {
+  Future<void> _savePhone() async {
+    final phone = _phoneController.text.trim();
+    if (phone.isEmpty) {
+      _showSnack('Enter a phone number first.');
+      return;
+    }
+    setState(() => _savingPhone = true);
+    final ok = await context.read<CustomerCubit>().savePhoneNumber(phone);
+    if (!mounted) return;
+    setState(() => _savingPhone = false);
+    _showSnack(ok ? 'Phone number saved.' : 'Failed to save phone number.');
+  }
+
+  Future<void> _saveAddress() async {
     final address = _deliveryAddress;
     if (address == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please choose your delivery location first.'),
-          behavior: SnackBarBehavior.floating,
-        ),
+      _showSnack('Choose a delivery location first.');
+      return;
+    }
+    setState(() => _savingAddress = true);
+    final ok = await context.read<CustomerCubit>().saveDeliveryAddress(address);
+    if (!mounted) return;
+    setState(() => _savingAddress = false);
+    _showSnack(
+      ok ? 'Delivery address saved.' : 'Failed to save delivery address.',
+    );
+  }
+
+  void _showSnack(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  Future<void> _handlePlaceOrder() async {
+    final orderCubit = context.read<OrderCubit>();
+    final cartCubit = context.read<CartCubit>();
+    final cart = cartCubit.state;
+    final address = _deliveryAddress;
+    final phone = _phoneController.text.trim();
+
+    if (orderCubit.state.placing) return;
+    if (cart.items.isEmpty) {
+      _showSnack('Your cart is empty.');
+      return;
+    }
+    if (address == null) {
+      _showSnack('Please choose your delivery location first.');
+      return;
+    }
+    if (phone.isEmpty) {
+      _showSnack('Please enter your phone number first.');
+      return;
+    }
+
+    final order = await orderCubit.placeOrder(
+      cartItems: List<CartItem>.from(cart.items),
+      phoneNumber: phone,
+      address: address,
+      subtotal: cart.subtotal,
+      deliveryFee: cart.deliveryFee,
+      totalAmount: cart.total,
+    );
+
+    if (!mounted) return;
+    if (order == null) {
+      _showSnack(
+        orderCubit.state.error ?? 'Failed to place order. Please try again.',
       );
       return;
     }
 
-    // Generate order ID and navigate to Order Details
-    final orderId =
-        'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
-    context.push(
-      '/order/$orderId',
-      extra: {
-        'orderId': orderId,
-        'total': widget.totalAmount,
-        'address': address.fullAddress,
-        'deliveryAddress': address.toJson(),
-        'phone': _phoneController.text,
-        'status': 'Confirmed',
-      },
-    );
+    // Local save succeeded (repository only returns after local upsert). Clear cart now.
+    await cartCubit.clear();
+    if (!mounted) return;
+
+    if (order.syncStatus != 'synced') {
+      _showSnack('Order saved locally. Cloud sync pending.');
+    }
+
+    context.go('/order/${order.orderId}', extra: order.toDisplayMap());
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.surface,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.onSurface,
-          ),
-          onPressed: () => context.pop(),
-        ),
-        title: Text('Checkout', style: AppTypography.headlineSm),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.pageMargin,
-            vertical: AppDimensions.gutterMd,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Delivery Address Section
-              Text('Delivery Address', style: AppTypography.titleLg),
-              const SizedBox(height: AppDimensions.gutterSm),
-              _buildDeliveryLocationCard(),
-              const SizedBox(height: AppDimensions.gutterMd),
-              _buildPhoneCard(),
-              const SizedBox(height: AppDimensions.gutterXl),
+    return BlocConsumer<CustomerCubit, CustomerState>(
+      listenWhen: (p, c) => p.profile != c.profile || p.status != c.status,
+      listener: (context, state) {
+        final beforePhone = _phoneController.text;
+        final beforeAddr = _deliveryAddress;
+        _prefillFromProfile(state);
+        if (mounted &&
+            (beforePhone != _phoneController.text ||
+                beforeAddr != _deliveryAddress)) {
+          setState(() {});
+        }
+      },
+      builder: (context, customerState) {
+        if (!_prefilled && customerState.profile != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || _prefilled) return;
+            setState(() => _prefillFromProfile(customerState));
+          });
+        }
 
-              // Payment Method Section
-              Text('Payment Method', style: AppTypography.titleLg),
-              const SizedBox(height: AppDimensions.gutterSm),
-              _buildPaymentOption(
-                index: 0,
-                title: 'Digital Wallet',
-                subtitle: 'Google Pay / Apple Pay',
-                icon: Icons.account_balance_wallet_rounded,
-              ),
-              const SizedBox(height: AppDimensions.gutterSm),
-              _buildPaymentOption(
-                index: 1,
-                title: 'Credit / Debit Card',
-                subtitle: 'Visa, Mastercard ending in 4242',
-                icon: Icons.credit_card_rounded,
-              ),
-              const SizedBox(height: AppDimensions.gutterSm),
-              _buildPaymentOption(
-                index: 2,
-                title: 'Cash on Delivery',
-                subtitle: 'Pay when your sneakers arrive',
-                icon: Icons.local_atm_rounded,
-              ),
-              const SizedBox(height: AppDimensions.gutterXl),
-
-              // Order Summary Card
-              Container(
-                padding: const EdgeInsets.all(AppDimensions.gutterMd),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+        return BlocBuilder<CartCubit, CartState>(
+          builder: (context, cart) {
+            final placing = context.watch<OrderCubit>().state.placing;
+            return Scaffold(
+              backgroundColor: AppColors.surface,
+              appBar: AppBar(
+                backgroundColor: AppColors.surface,
+                elevation: 0,
+                leading: IconButton(
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: AppColors.onSurface,
+                  ),
+                  onPressed: () => context.pop(),
                 ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('Total Payment', style: AppTypography.titleMd),
-                        Text(
-                          '\$${widget.totalAmount.toStringAsFixed(2)}',
-                          style: AppTypography.headlineMd.copyWith(
-                            color: AppColors.primary,
+                title: Text('Checkout', style: AppTypography.headlineSm),
+                centerTitle: true,
+              ),
+              body: SafeArea(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDimensions.pageMargin,
+                    vertical: AppDimensions.gutterMd,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Order Summary', style: AppTypography.titleLg),
+                      const SizedBox(height: AppDimensions.gutterSm),
+                      if (cart.items.isEmpty)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(AppDimensions.gutterMd),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceContainerLow,
+                            borderRadius: BorderRadius.circular(
+                              AppDimensions.radiusMd,
+                            ),
+                            border: Border.all(color: AppColors.outlineVariant),
+                          ),
+                          child: Text(
+                            'Your cart is empty.',
+                            style: AppTypography.bodyMd,
+                          ),
+                        )
+                      else
+                        ...cart.items.map(
+                          (item) => Container(
+                            margin: const EdgeInsets.only(
+                              bottom: AppDimensions.gutterSm,
+                            ),
+                            padding: const EdgeInsets.all(
+                              AppDimensions.gutterMd,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceContainerLow,
+                              borderRadius: BorderRadius.circular(
+                                AppDimensions.radiusMd,
+                              ),
+                              border: Border.all(
+                                color: AppColors.outlineVariant.withValues(
+                                  alpha: 0.5,
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.product.brand,
+                                        style: AppTypography.labelSm.copyWith(
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                      Text(
+                                        item.product.name,
+                                        style: AppTypography.titleMd,
+                                      ),
+                                      Text(
+                                        'Size: US ${item.size} • Qty: ${item.quantity}',
+                                        style: AppTypography.bodySm.copyWith(
+                                          color: AppColors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Text(
+                                  '\$${item.subtotal.toStringAsFixed(2)}',
+                                  style: AppTypography.titleMd.copyWith(
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.security_rounded,
-                          size: 14,
-                          color: AppColors.outline,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Encrypted & Secure 256-bit checkout',
-                          style: AppTypography.bodySm.copyWith(
-                            color: AppColors.outline,
+                      const SizedBox(height: AppDimensions.gutterLg),
+
+                      Text('Delivery Address', style: AppTypography.titleLg),
+                      const SizedBox(height: AppDimensions.gutterSm),
+                      _buildDeliveryLocationCard(),
+                      const SizedBox(height: AppDimensions.gutterSm),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: _savingAddress ? null : _saveAddress,
+                          icon: _savingAddress
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.save_outlined, size: 18),
+                          label: Text(
+                            _savingAddress ? 'Saving...' : 'Save address',
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppDimensions.gutterXl),
-
-              // Place Order CTA
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _handlePlaceOrder,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppDimensions.gutterMd,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        AppDimensions.radiusFull,
                       ),
-                    ),
-                    elevation: 4,
-                  ),
-                  child: Text(
-                    'Place Order (\$${widget.totalAmount.toStringAsFixed(2)})',
-                    style: AppTypography.labelLg.copyWith(
-                      color: AppColors.onPrimary,
-                    ),
+                      const SizedBox(height: AppDimensions.gutterSm),
+                      _buildPhoneCard(),
+                      const SizedBox(height: AppDimensions.gutterSm),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: _savingPhone ? null : _savePhone,
+                          icon: _savingPhone
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(Icons.save_outlined, size: 18),
+                          label: Text(
+                            _savingPhone ? 'Saving...' : 'Save phone',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppDimensions.gutterLg),
+
+                      Text('Payment Method', style: AppTypography.titleLg),
+                      const SizedBox(height: AppDimensions.gutterSm),
+                      _buildPaymentOption(
+                        index: 0,
+                        title: 'Digital Wallet',
+                        subtitle: 'Google Pay / Apple Pay',
+                        icon: Icons.account_balance_wallet_rounded,
+                      ),
+                      const SizedBox(height: AppDimensions.gutterSm),
+                      _buildPaymentOption(
+                        index: 1,
+                        title: 'Credit / Debit Card',
+                        subtitle: 'Visa, Mastercard ending in 4242',
+                        icon: Icons.credit_card_rounded,
+                      ),
+                      const SizedBox(height: AppDimensions.gutterSm),
+                      _buildPaymentOption(
+                        index: 2,
+                        title: 'Cash on Delivery',
+                        subtitle: 'Pay when your sneakers arrive',
+                        icon: Icons.local_atm_rounded,
+                      ),
+                      const SizedBox(height: AppDimensions.gutterXl),
+
+                      Container(
+                        padding: const EdgeInsets.all(AppDimensions.gutterMd),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(
+                            AppDimensions.radiusMd,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            _summaryRow('Subtotal', cart.subtotal),
+                            const SizedBox(height: AppDimensions.gutterXs),
+                            _summaryRow('Delivery', cart.deliveryFee),
+                            const Divider(color: AppColors.outlineVariant),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Total Payment',
+                                  style: AppTypography.titleMd,
+                                ),
+                                Text(
+                                  '\$${cart.total.toStringAsFixed(2)}',
+                                  style: AppTypography.headlineMd.copyWith(
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppDimensions.gutterXl),
+
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: placing ? null : _handlePlaceOrder,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppDimensions.gutterMd,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                AppDimensions.radiusFull,
+                              ),
+                            ),
+                            elevation: 4,
+                          ),
+                          child: placing
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.onPrimary,
+                                  ),
+                                )
+                              : Text(
+                                  'Place Order (\$${cart.total.toStringAsFixed(2)})',
+                                  style: AppTypography.labelLg.copyWith(
+                                    color: AppColors.onPrimary,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _summaryRow(String label, double value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: AppTypography.bodyMd),
+        Text('\$${value.toStringAsFixed(2)}', style: AppTypography.titleMd),
+      ],
     );
   }
 
@@ -339,11 +579,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }) {
     final isSelected = _selectedPayment == index;
     return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedPayment = index;
-        });
-      },
+      onTap: () => setState(() => _selectedPayment = index),
       child: Container(
         padding: const EdgeInsets.all(AppDimensions.gutterMd),
         decoration: BoxDecoration(
@@ -379,12 +615,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 ],
               ),
             ),
-            Icon(
-              isSelected
-                  ? Icons.radio_button_checked_rounded
-                  : Icons.radio_button_off_rounded,
-              color: isSelected ? AppColors.primary : AppColors.outline,
-            ),
+            if (isSelected)
+              const Icon(Icons.check_circle_rounded, color: AppColors.primary)
+            else
+              const Icon(
+                Icons.circle_outlined,
+                color: AppColors.outlineVariant,
+              ),
           ],
         ),
       ),

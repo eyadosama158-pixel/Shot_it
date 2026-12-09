@@ -9,7 +9,14 @@ class AuthCubit extends Cubit<AuthState> {
 
   AuthCubit({AuthRepository? authRepository})
     : _authRepository = authRepository ?? AuthRepository(),
-      super(AuthInitial());
+      super(AuthInitial()) {
+    final user = _authRepository.currentUser;
+    if (user != null && user.emailVerified) {
+      emit(AuthAuthenticated(user));
+    } else {
+      emit(AuthUnauthenticated());
+    }
+  }
 
   // Register
   Future<void> register({
